@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Retroglow.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Retroglow.Core.csproj" />
+    <!-- Run as a program by the tests, not called into. -->
+    <ProjectReference Include="../StandIn/Retroglow.StandIn.csproj" />
+  </ItemGroup>
+</Project>

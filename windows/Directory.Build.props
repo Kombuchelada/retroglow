@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <!-- The one place the version is written is the engine's manifest. -->
+    <EngineManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../engine/Cargo.toml'))</EngineManifest>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(EngineManifest), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <Product>Retroglow</Product>
+    <Company>Kombuchelada</Company>
+    <Copyright>Copyright © 2026 Kombuchelada. MIT License.</Copyright>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
