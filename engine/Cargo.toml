@@ -1,0 +1,36 @@
+[package]
+name = "retroglow-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "The part of Retroglow that talks to the Ducky Secret M Retro mouse"
+license = "MIT"
+repository = "https://github.com/Kombuchelada/retroglow"
+homepage = "https://kombuchelada.github.io/retroglow/"
+publish = false
+
+# Linux talks to the mouse through its hidraw node with nothing but libc, so the packages
+# need no HID library.
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+# Windows and macOS go through hidapi: on Windows its backend written in Rust, on macOS the
+# C one over IOKit, built into the program.
+[target.'cfg(target_os = "windows")'.dependencies]
+hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+hidapi = { version = "2.6.7", default-features = false }
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }

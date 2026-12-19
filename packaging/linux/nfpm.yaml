@@ -1,0 +1,137 @@
+# What goes in the .deb, the .rpm and the Arch package. pack.sh runs nfpm with this from the
+# repository root, with the two programs it checked in build/linux-stage.
+name: retroglow
+arch: ${PACKAGE_ARCH}
+platform: linux
+version: ${PACKAGE_VERSION}
+# The package's own revision of that version: raise it to publish a packaging fix.
+release: 1
+section: utils
+priority: optional
+maintainer: Kombuchelada <Kombuchelada@users.noreply.github.com>
+vendor: Kombuchelada
+homepage: https://kombuchelada.github.io/retroglow/
+license: MIT
+description: |
+  Lighting and DPI control for the Ducky Secret M Retro mouse
+  A window that sets the mouse's lighting mode, paints it one color of your
+  choosing, and sets its DPI steps, with a helper that puts the color back when
+  the mouse is plugged in again.
+
+# The modes are spelled out: a checkout's files can be group-writable.
+contents:
+  # The window, and the engine it runs, which does everything with the mouse.
+  - src: build/linux-stage/retroglow
+    dst: /usr/bin/retroglow
+    file_info:
+      mode: 0755
+  - src: build/linux-stage/retroglow-engine
+    dst: /usr/bin/retroglow-engine
+    file_info:
+      mode: 0755
+  - src: packaging/linux/retroglow.desktop
+    dst: /usr/share/applications/retroglow.desktop
+    file_info:
+      mode: 0644
+  # Pictures, not the drawing: Plasma draws SVG icons with Qt, which leaves out the glow.
+  - src: packaging/linux/icons/retroglow-16.png
+    dst: /usr/share/icons/hicolor/16x16/apps/retroglow.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/retroglow-32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/retroglow.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/retroglow-48.png
+    dst: /usr/share/icons/hicolor/48x48/apps/retroglow.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/retroglow-64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/retroglow.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/retroglow-128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/retroglow.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/retroglow-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/retroglow.png
+    file_info:
+      mode: 0644
+  # Lets the person logged in open the mouse's command interface.
+  - src: packaging/linux/70-retroglow.rules
+    dst: /usr/lib/udev/rules.d/70-retroglow.rules
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/retroglow/copyright
+    file_info:
+      mode: 0644
+    packager: deb
+  - src: LICENSE
+    dst: /usr/share/licenses/retroglow/LICENSE
+    file_info:
+      mode: 0644
+    packager: rpm
+  - src: LICENSE
+    dst: /usr/share/licenses/retroglow/LICENSE
+    file_info:
+      mode: 0644
+    packager: archlinux
+
+scripts:
+  postinstall: packaging/linux/udev-reload.sh
+  postremove: packaging/linux/udev-reload.sh
+
+# The window is linked to Qt 6's Widgets, Gui and Core, and the C and C++ libraries; the
+# engine to the C library alone. pack.sh checks that the versions named here are the ones
+# the two programs ask for. Qt's Wayland support is a package of its own, and without it the
+# window opens through X11, so it is recommended, not required.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.34)
+      - libgcc-s1
+      - libstdc++6 (>= 11)
+      # The second names are Ubuntu 24.04's, from its change to a 64-bit time_t.
+      - libqt6core6 (>= 6.2) | libqt6core6t64 (>= 6.2)
+      - libqt6gui6 (>= 6.2) | libqt6gui6t64 (>= 6.2)
+      - libqt6widgets6 (>= 6.2) | libqt6widgets6t64 (>= 6.2)
+      # What lets Qt open a window at all, on X11 or anything else. Qt's own packages only
+      # recommend it.
+      - qt6-qpa-plugins
+    recommends:
+      - qt6-wayland
+  rpm:
+    # By the libraries' own names, which Fedora, RHEL's kin and openSUSE all provide, each
+    # under a package name of its own.
+    depends:
+      - glibc >= 2.34
+      - libgcc_s.so.1()(64bit)
+      - libstdc++.so.6()(64bit)
+      - libQt6Core.so.6()(64bit)
+      - libQt6Gui.so.6()(64bit)
+      - libQt6Widgets.so.6()(64bit)
+    recommends:
+      - qt6-qtwayland
+  archlinux:
+    depends:
+      - glibc
+      - gcc-libs
+      - qt6-base
+    # Arch has no recommended packages: these show as optional dependencies.
+    recommends:
+      - "qt6-wayland: the window on Wayland"
+
+deb:
+  # xz, which every dpkg reads. Debian 11's doesn't read zstd.
+  compression: xz
+
+rpm:
+  group: Applications/System
+  summary: Lighting and DPI control for the Ducky Secret M Retro mouse
+
+archlinux:
+  packager: Kombuchelada <Kombuchelada@users.noreply.github.com>
+  scripts:
+    postupgrade: packaging/linux/udev-reload.sh

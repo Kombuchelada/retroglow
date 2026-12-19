@@ -1,0 +1,26 @@
+# Examples of the lines Retroglow's engine and its windows say to each other, which
+# docs/ENGINE.md describes. Each is a name, a colon, a space and the line.
+#
+# The engine's tests and each window's tests read this file and hold every line against what
+# it means in their own language, so a change to the lines on one side that the others
+# haven't followed fails their tests.
+
+# What the engine says.
+settings-default: settings custom=off color=FF4200 brightness=100 indicator=dpi helper=off
+settings-custom: settings custom=on color=00FF80 brightness=35 indicator=lit helper=on
+status-connected: status connected=yes firmware=V1.00.07 mode=breathe step=2 dpi=400,800,1200,1600,2400,3200,5000
+status-absent: status connected=no
+status-no-permission: status connected=no problem=No permission to open /dev/hidraw2. Replug the mouse.
+status-refused: status connected=yes firmware=V1.00.07 mode=static problem=The mouse refused command 52 40.
+close: close
+
+# What a window says.
+apply: apply custom=on color=00FF80 brightness=35 indicator=lit helper=on
+apply-off: apply custom=off color=FF4200 brightness=100 indicator=off helper=off
+mode-cycle: mode cycle
+mode-breathe: mode breathe
+mode-interactive: mode interactive
+mode-static: mode static
+mode-off: mode off
+step: step 3
+value: value 7 16000

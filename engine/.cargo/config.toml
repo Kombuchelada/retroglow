@@ -1,0 +1,5 @@
+# The engine carries the C runtime it needs on Windows. Linked the usual way it wants
+# VCRUNTIME140.dll, which a Windows that has had nothing else installed doesn't have, and
+# the engine then fails to start with no word of why.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

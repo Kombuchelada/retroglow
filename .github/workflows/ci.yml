@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Explicit, so steps run with -eo pipefail, on Windows too.
+    shell: bash
+
+env:
+  # The Rust toolchain the engine is linted, tested and released with. rustfmt's output and
+  # clippy's lints change between releases, so when you move to a newer one locally, change
+  # this in the same PR.
+  RUST_TOOLCHAIN: 1.100.0
+  # The Xcode the Mac window is built, linted and tested with, matching local development:
+  # Xcode 27.2, whose `swift format --version` is 6.4.4. swift format's output changes between
+  # toolchain releases, so when you move to a newer Xcode locally, change this and reformat
+  # (scripts/macos-lint.sh --fix) in the same PR.
+  XCODE_27_DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  engine:
+    name: Engine (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-24.04
+          - name: macOS
+            runner: macos-15
+          - name: Windows
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Format
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - name: Build for release
+        if: matrix.name == 'Windows'
+        run: cargo build --release --locked
+      - name: Build for release, for Apple silicon and Intel
+        if: matrix.name == 'macOS'
+        working-directory: .
+        run: scripts/macos-engine.sh
+      # What the Mac and Windows windows are developed against where Rust isn't installed.
+      - name: Keep the macOS engine
+        if: matrix.name == 'macOS'
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine-macos
+          path: build/macos/retroglow-engine
+          if-no-files-found: error
+      - name: Keep the Windows engine
+        if: matrix.name == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine-windows
+          path: engine/target/release/retroglow-engine.exe
+          if-no-files-found: error
+
+  linux-packages:
+    name: Linux window and packages (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x86-64
+            runner: ubuntu-24.04
+          - name: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      # Builds the engine and the Qt window, runs the window's tests, and packs all three kinds.
+      - name: Build the packages
+        run: scripts/linux-packages.sh
+      - name: Install each in a clean container of its distribution
+        run: scripts/linux-packages-check.sh
+      - name: Keep the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages-${{ matrix.name }}
+          path: build/linux-packages/
+          if-no-files-found: error
+
+  macos-app:
+    name: Mac app (Swift lint, test, and the bundle)
+    # macos-15 only goes up to Xcode 26.3, so this runs on the xcode-27 image.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode
+        run: echo "DEVELOPER_DIR=$XCODE_27_DEVELOPER_DIR" >> "$GITHUB_ENV"
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: swift format lint --strict
+        run: scripts/macos-lint.sh
+      - name: Test
+        run: swift test --package-path macos
+      - name: Build Retroglow.app with no signing identity
+        run: scripts/macos-app.sh
+      - name: Check the bundle
+        run: scripts/macos-app-check.sh --adhoc
+      - name: Keep the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: Retroglow-macos-unsigned
+          path: build/macos/Retroglow.app
+          if-no-files-found: error
+
+  windows-app:
+    name: Windows app (C# test, and the WinUI build)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: .NET version
+        run: dotnet --version
+      - name: Test
+        working-directory: windows
+        run: dotnet test --project Tests
+      - name: Build Retroglow for Windows, unsigned
+        shell: pwsh
+        run: scripts/windows-app.ps1
+      - name: Keep the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: Retroglow-windows-x64-unsigned
+          path: build/windows/Retroglow-*-x64/
+          if-no-files-found: error
+      - name: Build the Microsoft Store package, unsigned
+        shell: pwsh
+        run: scripts/windows-app.ps1 -Store
+      - name: Keep the Store package
+        uses: actions/upload-artifact@v7
+        with:
+          name: Retroglow-windows-x64-store-unsigned
+          path: build/windows/Retroglow-*-x64.msix
+          if-no-files-found: error
+
+  actionlint:
+    name: Workflow lint (actionlint)
+    runs-on: ubuntu-24.04
+    env:
+      # A pinned release, checked against the checksum published with it.
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install actionlint ${{ env.ACTIONLINT_VERSION }}
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+      - name: actionlint
+        run: '"$RUNNER_TEMP/actionlint" -color'

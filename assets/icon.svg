@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Retroglow's icon: a beige mouse from above, lit from underneath, on a dark tile.
+       It reads by shape and brightness, not by its color. PNGs: scripts/render-icon.sh -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34364a"/>
+      <stop offset="1" stop-color="#13141c"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6efdf"/>
+      <stop offset="1" stop-color="#d5c8ac"/>
+    </linearGradient>
+    <linearGradient id="buttons" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2dccd"/>
+      <stop offset="1" stop-color="#c2bbaa"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="46"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="inside">
+      <rect x="100" y="100" width="824" height="824" rx="186"/>
+    </clipPath>
+    <path id="body" d="M322 452 C322 304 394 226 512 226 C630 226 702 304 702 452 L702 604 C702 726 626 800 512 800 C398 800 322 726 322 604 Z"/>
+  </defs>
+
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <g clip-path="url(#inside)">
+    <!-- The light under the mouse: wide and dim, then tight and bright. -->
+    <use href="#body" fill="#ff4a10" opacity="0.75" filter="url(#blur)" transform="translate(512 513) scale(1.2) translate(-512 -513)"/>
+    <use href="#body" fill="none" stroke="#ffb066" stroke-width="34" filter="url(#soft)"/>
+  </g>
+
+  <use href="#body" fill="url(#shell)"/>
+  <!-- The two buttons, down to the seam across the mouse. -->
+  <path d="M322 452 C322 304 394 226 512 226 C630 226 702 304 702 452 L702 470 L322 470 Z" fill="url(#buttons)"/>
+  <path d="M322 470 L702 470" stroke="#8d8676" stroke-width="8"/>
+  <path d="M512 226 L512 470" stroke="#8d8676" stroke-width="8"/>
+  <!-- The wheel, lit. -->
+  <rect x="476" y="286" width="72" height="136" rx="36" fill="#3a3530"/>
+  <rect x="490" y="300" width="44" height="108" rx="22" fill="#ff7a2a"/>
+  <rect x="490" y="300" width="44" height="108" rx="22" fill="#ffd9a8" opacity="0.55" filter="url(#soft)"/>
+  <use href="#body" fill="none" stroke="#8d8676" stroke-width="6"/>
+</svg>
