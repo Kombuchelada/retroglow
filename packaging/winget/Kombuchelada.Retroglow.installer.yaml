@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: Kombuchelada.Retroglow
+PackageVersion: @VERSION@
+MinimumOSVersion: 10.0.19041.0
+# The release's zip, unpacked as it is: there is no installer. The folder holds .NET and
+# the Windows App SDK beside the program, so winget puts the folder on the PATH and
+# doesn't link to the program from somewhere else.
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: Retroglow-@VERSION@-x64\Retroglow.exe
+  PortableCommandAlias: retroglow
+ArchiveBinariesDependOnPath: true
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/Kombuchelada/retroglow/releases/download/v@VERSION@/Retroglow-@VERSION@-x64.zip
+  InstallerSha256: @SHA256@
+ManifestType: installer
+ManifestVersion: 1.10.0

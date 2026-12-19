@@ -78,5 +78,16 @@ cask is made here.
 
   Not yet done: a run of the Windows App Certification Kit, which the Store runs on its side
   too, and a package for ARM (`-Arch arm64` builds one; nothing has run it).
+- **winget.** A release run writes the manifest for
+  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) from
+  [packaging/winget](../packaging/winget) and keeps it as the artifact `winget-manifest`;
+  `scripts/winget-manifest.sh` is what fills it in. Nothing sends it. It describes the
+  release's zip as a portable program, which has costs to weigh first: no Start menu entry
+  (it is started as `retroglow` from a terminal), nothing signed, and the login helper's
+  registry entry is left behind by `winget uninstall`. Once Retroglow is in the Microsoft
+  Store, `winget install Retroglow --source msstore` works with no manifest at all, and is
+  the better way in. To send the manifest anyway: after the release is public, copy the
+  artifact's `manifests` folder into a fork of winget-pkgs and open a pull request there,
+  which asks its author to sign Microsoft's contributor agreement.
 - **Mac App Store.** The Mac app is sandboxed with the Store in mind. A Store build needs an
   App Store Connect record, a provisioning profile and the Store's own signing certificate.
