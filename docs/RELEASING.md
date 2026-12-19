@@ -55,8 +55,28 @@ cask is made here.
 
 ## Not yet part of a release
 
-- **Microsoft Store.** The Windows window is ready to register its login helper as a
-  packaged app does, but the package itself needs the identity that Partner Center assigns
-  when the app's name is reserved.
+- **Microsoft Store.** The package is built and waits for an identity. `scripts/windows-app.ps1
+  -Store` makes `Retroglow-<version>-x64.msix`, unsigned because the Store signs what it is
+  sent. CI builds it on every push, and a release run keeps it as the artifact
+  `microsoft-store-package`. In it the engine is also `retroglow-helper.exe`, which a startup
+  task runs at sign-in when the window's checkbox has turned the task on.
+  `scripts/windows-vm-try-store.sh <CI run id>` registers the package in a Windows guest and
+  works that checkbox. What is left is the maintainer's, in
+  [Partner Center](https://partner.microsoft.com/dashboard):
+  1. Open a developer account and reserve the name "Retroglow".
+  2. Copy the three values under Product identity into
+     [windows/App/Store/Package.appxmanifest](../windows/App/Store/Package.appxmanifest):
+     `Identity Name`, `Identity Publisher` and `PublisherDisplayName`. The ones there now are
+     stand-ins, and the Store turns away a package that doesn't match.
+  3. Start a submission and upload the `.msix` from a release run. The listing wants a
+     description, pictures (`docs/images/windows-window.png` is the window) and a privacy
+     page, which is <https://kombuchelada.github.io/retroglow/privacy/>. The package asks
+     for `runFullTrust`, as every desktop program in the Store does, and the submission asks
+     why: it is a desktop program that talks to a USB mouse.
+  4. When the Store version is out, say on the privacy page that its settings are in the
+     package's own storage, not `%APPDATA%\Retroglow`, and add the Store to the README.
+
+  Not yet done: a run of the Windows App Certification Kit, which the Store runs on its side
+  too, and a package for ARM (`-Arch arm64` builds one; nothing has run it).
 - **Mac App Store.** The Mac app is sandboxed with the Store in mind. A Store build needs an
   App Store Connect record, a provisioning profile and the Store's own signing certificate.

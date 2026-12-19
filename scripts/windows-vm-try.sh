@@ -45,13 +45,15 @@ folder="$(cd "$work/app" && echo Retroglow-*-x64)"
 (cd "$work/app" && zip -qr ../rg.zip "$folder")
 echo "Build: $folder, $(du -sh "$work/app/$folder" | cut -f1) in $(find "$work/app/$folder" -type f | wc -l) files, $(du -h "$work/rg.zip" | cut -f1) zipped"
 
-bridge="$(virsh -c qemu:///system domiflist "$vm" | awk '$2 == "network" || $2 == "bridge" { print $3; exit }')"
-host="$(virsh -c qemu:///system net-dumpxml "$bridge" | sed -n "s/.*<ip address='\([^']*\)'.*/\1/p" | head -n 1)"
+# Each reads all of what virsh prints: ending early would stop virsh with a broken pipe,
+# and with it this script.
+bridge="$(virsh -c qemu:///system domiflist "$vm" | awk '($2 == "network" || $2 == "bridge") && !found { found = $3 } END { print found }')"
+host="$(virsh -c qemu:///system net-dumpxml "$bridge" | awk -F"'" '/<ip address=/ && !found { found = $2 } END { print found }')"
 python3 -m http.server --bind "$host" --directory "$work" "$port" > /dev/null 2>&1 &
 server=$!
 # Until it answers: the guest asks it once.
 for _ in $(seq 50); do
-  curl -fsS -o /dev/null "http://$host:$port/" && break
+  curl -fs -o /dev/null "http://$host:$port/" && break
   sleep 0.2
 done
 
