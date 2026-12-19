@@ -7,8 +7,10 @@ use std::process::ExitCode;
 use retroglow_engine::engine;
 
 fn main() -> ExitCode {
-    let arguments: Vec<String> = std::env::args().skip(1).collect();
-    let outcome = match engine::parse(&arguments) {
+    let mut arguments = std::env::args();
+    let program = arguments.next();
+    let arguments: Vec<String> = arguments.collect();
+    let outcome = match engine::parse(program.as_deref(), &arguments) {
         Ok(invocation) => engine::run(invocation),
         Err(wrong) => Err(format!("{wrong}\n\n{}", engine::USAGE.trim_end())),
     };

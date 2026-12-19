@@ -21,3 +21,15 @@ fn something_it_doesn_t_take_fails_and_says_what_it_does_take() {
         assert!(complained.contains("--serve") && complained.contains("--background"), "{complained}");
     }
 }
+
+#[test]
+fn run_by_the_helper_s_name_with_no_arguments_it_is_the_helper() {
+    use retroglow_engine::engine::{self, Invocation};
+
+    // As a Microsoft Store startup task runs it, which can pass no arguments.
+    let helper = if cfg!(windows) { r"C:\Program Files\WindowsApps\Retroglow\retroglow-helper.exe" } else { "/usr/bin/retroglow-helper" };
+    assert_eq!(engine::parse(Some(helper), &[]), Ok(Invocation::Background));
+    // By its own name, no arguments is someone finding out what it is.
+    assert_eq!(engine::parse(Some("/usr/bin/retroglow-engine"), &[]), Ok(Invocation::Help));
+    assert_eq!(engine::parse(None, &[]), Ok(Invocation::Help));
+}

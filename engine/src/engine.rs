@@ -3,6 +3,7 @@
 //! from its standard output ([`crate::lines`]).
 
 use std::io::{self, BufRead, Write};
+use std::path::Path;
 
 use crate::session::Session;
 use crate::{helper, lines, settings};
@@ -29,9 +30,15 @@ Retroglow's window runs it; there is rarely a reason to run it by hand.
   retroglow-engine --version      Print the version.
 ";
 
-/// Reads the arguments after the program's name.
-pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
+/// What the engine is called where it has to be the login helper without being told so: a
+/// Microsoft Store startup task runs a program with no arguments.
+pub const HELPER_NAME: &str = "retroglow-helper";
+
+/// Reads the arguments after the program's name. `program` is the name it was run by.
+pub fn parse(program: Option<&str>, arguments: &[String]) -> Result<Invocation, String> {
+    let name = program.map(Path::new).and_then(Path::file_stem).and_then(|stem| stem.to_str());
     match arguments {
+        [] if name == Some(HELPER_NAME) => Ok(Invocation::Background),
         [] => Ok(Invocation::Help),
         [one] => match one.as_str() {
             "--background" => Ok(Invocation::Background),

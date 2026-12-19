@@ -159,7 +159,8 @@ mod platform {
 
     fn api() -> Result<HidApi, TransportError> {
         // An empty list to start with, so only this mouse's interfaces are ever looked up.
-        let mut api = HidApi::new_without_enumerate().map_err(|error| TransportError::Io(error.to_string()))?;
+        HidApi::disable_device_discovery();
+        let mut api = HidApi::new().map_err(|error| TransportError::Io(error.to_string()))?;
         // macOS would otherwise take the interface for this program alone.
         #[cfg(target_os = "macos")]
         api.set_open_exclusive(false);

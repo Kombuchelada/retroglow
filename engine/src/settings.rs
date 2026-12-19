@@ -117,14 +117,48 @@ pub fn parse(text: &str) -> Result<Settings, String> {
 }
 
 /// The folder Retroglow keeps its settings and lock files in, per the system's convention.
+///
+/// On macOS the app is sandboxed, and so is the login helper, each with a container of its
+/// own: the folder they share is the app group's, named when the engine is built
+/// (`RETROGLOW_APP_GROUP`). A build without one, as a developer's, uses Application Support.
 pub fn folder() -> Option<PathBuf> {
     let from = |variable: &str| env::var_os(variable).filter(|value| !value.is_empty()).map(PathBuf::from);
     if cfg!(target_os = "windows") {
         from("APPDATA").map(|roaming| roaming.join("Retroglow"))
     } else if cfg!(target_os = "macos") {
-        from("HOME").map(|home| home.join("Library/Application Support/Retroglow"))
+        match option_env!("RETROGLOW_APP_GROUP") {
+            Some(group) => home::real().map(|home| home.join("Library/Group Containers").join(group)),
+            None => from("HOME").map(|home| home.join("Library/Application Support/Retroglow")),
+        }
     } else {
         from("XDG_CONFIG_HOME").or_else(|| from("HOME").map(|home| home.join(".config"))).map(|config| config.join("retroglow"))
+    }
+}
+
+mod home {
+    use std::path::PathBuf;
+
+    /// The user's home folder as the system has it. Inside a sandbox `HOME` is the
+    /// sandbox's container, which is not where the group containers are.
+    #[cfg(target_os = "macos")]
+    pub fn real() -> Option<PathBuf> {
+        use std::ffi::{CStr, OsStr};
+        use std::os::unix::ffi::OsStrExt;
+
+        // SAFETY: getpwuid returns null or a record that stays valid until the next call to
+        // it on this thread, and the path is copied out before then.
+        unsafe {
+            let record = libc::getpwuid(libc::getuid());
+            if record.is_null() || (*record).pw_dir.is_null() {
+                return None;
+            }
+            Some(PathBuf::from(OsStr::from_bytes(CStr::from_ptr((*record).pw_dir).to_bytes())))
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    pub fn real() -> Option<PathBuf> {
+        None
     }
 }
 
