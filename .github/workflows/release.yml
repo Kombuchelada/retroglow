@@ -1,0 +1,348 @@
+# Publishes a release when a v<version> tag is pushed: builds the Mac app, signs it with
+# Developer ID and notarizes it with an App Store Connect API key; builds the Windows folder
+# and the Linux packages for x86-64 and 64-bit ARM; creates the GitHub release with all of
+# them and its notes from CHANGELOG.md; then opens a pull request on the Homebrew tap and has
+# Kombuchelada/packages rebuild the apt, dnf and pacman repositories. docs/RELEASING.md lists
+# the secrets and the steps.
+#
+# Run by hand (workflow_dispatch), or by a pull request that changes what a release is made
+# with, it is a dry run: it builds everything with an ad-hoc signature and no secrets, shows
+# the release notes it would publish in the run summary, and publishes nothing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release-notes.sh
+      - scripts/check-release-secrets.sh
+      - packaging/homebrew/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    # Explicit, so steps run with -eo pipefail, on Windows too.
+    shell: bash
+
+env:
+  DRY_RUN: ${{ github.event_name != 'push' }}
+  TAG: ${{ github.ref_name }}
+  # The toolchains CI builds and tests with (.github/workflows/ci.yml).
+  RUST_TOOLCHAIN: 1.100.0
+  XCODE_27_DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  prepare:
+    name: Check the version, the notes and the secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check secrets
+        if: env.DRY_RUN != 'true'
+        env:
+          DEVELOPER_ID_APPLICATION_P12: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 }}
+          DEVELOPER_ID_APPLICATION_PASSWORD: ${{ secrets.DEVELOPER_ID_APPLICATION_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          PACKAGES_REPO_TOKEN: ${{ secrets.PACKAGES_REPO_TOKEN }}
+        run: scripts/check-release-secrets.sh
+
+      # engine/Cargo.toml is the one place the version is written: the Mac app, the Windows
+      # app and the Linux packages all read it from there.
+      - name: Check the tag matches the version
+        id: version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' engine/Cargo.toml | head -n 1)"
+          if [[ "$DRY_RUN" != true && "$TAG" != "v$version" ]]; then
+            echo "::error title=Tag doesn't match the version::Pushed tag $TAG, but engine/Cargo.toml has version $version, so the tag must be v$version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check CHANGELOG.md has notes for this version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/release-notes.sh "$VERSION" > /dev/null
+
+  macos:
+    name: Mac app (${{ github.event_name == 'push' && 'signed and notarized' || 'dry run, ad-hoc signature' }})
+    needs: prepare
+    # macos-15 only goes up to Xcode 26.3, so this runs on the xcode-27 image.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: echo "DEVELOPER_DIR=$XCODE_27_DEVELOPER_DIR" >> "$GITHUB_ENV"
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+
+      - name: Import the signing certificate and API key
+        if: env.DRY_RUN != 'true'
+        env:
+          DEVELOPER_ID_APPLICATION_P12: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 }}
+          DEVELOPER_ID_APPLICATION_PASSWORD: ${{ secrets.DEVELOPER_ID_APPLICATION_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          # A temporary keychain that stays unlocked for the rest of the job. The last step
+          # removes it and the API key, even when an earlier step fails.
+          KEYCHAIN="$RUNNER_TEMP/release.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$password" "$KEYCHAIN"
+
+          p12="$RUNNER_TEMP/certificate.p12"
+          printf '%s' "$DEVELOPER_ID_APPLICATION_P12" | base64 --decode > "$p12"
+          security import "$p12" -k "$KEYCHAIN" -f pkcs12 -P "$DEVELOPER_ID_APPLICATION_PASSWORD" -T /usr/bin/codesign
+          rm -f "$p12"
+          # Lets codesign use the key without a prompt.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$KEYCHAIN" > /dev/null
+
+          # Search the temporary keychain first, keeping the runner's own.
+          # shellcheck disable=SC2046 # the runner's keychain paths have no spaces
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          # The identity's name, as macos-app.sh takes it.
+          sign_identity="$(security find-identity -v "$KEYCHAIN" | sed -n 's/^ *[0-9]*) [0-9A-F]* "\(Developer ID Application: .*\)"$/\1/p' | head -n 1)"
+          if [[ -z "$sign_identity" ]]; then
+            echo "::error title=Certificate not found::DEVELOPER_ID_APPLICATION_P12 must hold a Developer ID Application certificate with its private key"
+            security find-identity -v "$KEYCHAIN"
+            exit 1
+          fi
+          echo "SIGN_IDENTITY=$sign_identity" >> "$GITHUB_ENV"
+
+          (umask 077 && printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8")
+          echo "NOTARY_KEY=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Build, sign and notarize
+        if: env.DRY_RUN != 'true'
+        env:
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          scripts/macos-app.sh --notarize
+          scripts/macos-app-check.sh
+
+      - name: Build and zip (ad-hoc signature)
+        if: env.DRY_RUN == 'true'
+        run: |
+          scripts/macos-app.sh --zip
+          scripts/macos-app-check.sh --adhoc
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos
+          path: build/macos/Retroglow-${{ env.VERSION }}.zip
+          if-no-files-found: error
+
+      - name: Remove the signing keychain and API key
+        if: always()
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          if [[ -f "$keychain" ]]; then security delete-keychain "$keychain"; fi
+          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/certificate.p12"
+
+  windows:
+    name: Windows app
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Build and zip
+        shell: pwsh
+        run: scripts/windows-app.ps1 -Zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-windows
+          path: build/windows/Retroglow-${{ env.VERSION }}-x64.zip
+          if-no-files-found: error
+
+  linux-packages:
+    name: Linux packages (${{ matrix.machine }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: x86_64
+            runner: ubuntu-24.04
+          - machine: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the .deb, the .rpm and the Arch package
+        run: scripts/linux-packages.sh
+      - name: Install each one in a clean container
+        run: scripts/linux-packages-check.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-linux-${{ matrix.machine }}
+          path: build/linux-packages/
+          if-no-files-found: error
+
+  publish:
+    name: ${{ github.event_name == 'push' && 'Publish the release' || 'Dry run (release notes only)' }}
+    needs: [prepare, macos, windows, linux-packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    outputs:
+      zip-sha256: ${{ steps.notes.outputs.zip-sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: assets
+
+      - name: Write the release notes
+        id: notes
+        run: |
+          ls -l assets
+          scripts/release-notes.sh "$VERSION" assets/* > "$RUNNER_TEMP/notes.md"
+          echo "zip-sha256=$(sha256sum "assets/Retroglow-$VERSION.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          {
+            if [[ "$DRY_RUN" == true ]]; then
+              echo "# Dry run: release notes for $VERSION (not published)"
+            else
+              echo "# Release notes for $VERSION"
+            fi
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the GitHub release
+        if: env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" assets/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Retroglow $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+
+      # The repositories are built from the releases' files, so this comes last.
+      - name: Have Kombuchelada/packages rebuild the apt, dnf and pacman repositories
+        if: env.DRY_RUN != 'true'
+        env:
+          # Fine-grained token with Actions (read and write) on Kombuchelada/packages.
+          GH_TOKEN: ${{ secrets.PACKAGES_REPO_TOKEN }}
+        run: |
+          gh workflow run publish.yml --repo Kombuchelada/packages
+          echo "Started https://github.com/Kombuchelada/packages/actions/workflows/publish.yml" >> "$GITHUB_STEP_SUMMARY"
+
+  homebrew:
+    name: ${{ github.event_name == 'push' && 'Open the Homebrew cask pull request' || 'Dry run (write the cask only)' }}
+    needs: [prepare, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      SHA256: ${{ needs.publish.outputs.zip-sha256 }}
+      TAP: Kombuchelada/homebrew-tap
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The cask is kept in this repository, and written out with this release's version and
+      # the checksum of the zip as it was built.
+      - name: Write the cask
+        run: |
+          sed -e '/^# /d' -e "s/@VERSION@/$VERSION/" -e "s/@SHA256@/$SHA256/" packaging/homebrew/retroglow.rb > "$RUNNER_TEMP/retroglow.rb"
+          if grep -q '@' "$RUNNER_TEMP/retroglow.rb" || ! grep -qx "  version \"$VERSION\"" "$RUNNER_TEMP/retroglow.rb" \
+            || ! grep -qxE '  sha256 "[0-9a-f]{64}"' "$RUNNER_TEMP/retroglow.rb"; then
+            echo "::error title=Cask not written::packaging/homebrew/retroglow.rb didn't take the version and the checksum"
+            cat "$RUNNER_TEMP/retroglow.rb"
+            exit 1
+          fi
+          ruby -c "$RUNNER_TEMP/retroglow.rb"
+          cat "$RUNNER_TEMP/retroglow.rb"
+
+      # Rebuilds aren't byte-identical, so the checksum has to be of the zip as uploaded.
+      - name: Check the released zip is the one that was built
+        if: env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Retroglow-$VERSION.zip" --dir "$RUNNER_TEMP"
+          released="$(sha256sum "$RUNNER_TEMP/Retroglow-$VERSION.zip" | cut -d' ' -f1)"
+          if [[ "$released" != "$SHA256" ]]; then
+            echo "::error title=Uploaded zip differs::The release's Retroglow-$VERSION.zip has SHA-256 $released, but the built one had $SHA256"
+            exit 1
+          fi
+
+      - name: Open the pull request
+        if: env.DRY_RUN != 'true'
+        env:
+          # Fine-grained token with Contents and Pull requests (read and write) on the tap.
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          branch="retroglow-$VERSION"
+          # gh hands git the token as a credential helper, so it's never written into the
+          # clone's .git/config.
+          gh auth setup-git
+          gh repo clone "$TAP" tap -- --depth 1
+          cd tap
+          git switch -c "$branch"
+          cp "$RUNNER_TEMP/retroglow.rb" Casks/retroglow.rb
+          git add Casks/retroglow.rb
+          if git diff --cached --quiet; then
+            echo "The tap's main branch already has Retroglow $VERSION with this sha256; nothing to do."
+            exit 0
+          fi
+          git diff --cached
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "retroglow $VERSION"
+          # On a re-run the branch may exist already: replace it with this commit on the tap's
+          # current main, and reuse its pull request if one is open.
+          git push --force origin "$branch"
+          pr="$(gh pr list --repo "$TAP" --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          if [[ -n "$pr" ]]; then
+            echo "Updated the pull request that was already open: $pr"
+          else
+            gh pr create --repo "$TAP" --base main --head "$branch" --title "retroglow $VERSION" \
+              --body "Updates Retroglow to [$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG). The sha256 is of \`Retroglow-$VERSION.zip\` as uploaded to the release. Opened by the [release workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
