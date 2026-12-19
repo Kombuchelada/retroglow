@@ -20,6 +20,9 @@
     <SelfContained>true</SelfContained>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- Leaves out the parts of .NET and of Windows' API that the app doesn't use: most of
+         what the folder would otherwise weigh. -->
+    <PublishTrimmed>true</PublishTrimmed>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>

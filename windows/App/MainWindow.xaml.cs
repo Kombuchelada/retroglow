@@ -17,8 +17,12 @@ public sealed partial class MainWindow : Window
 {
     private readonly WindowModel model;
 
-    /// <summary>Set while the controls are being filled in, so that isn't taken for the user's doing.</summary>
-    private bool showing;
+    /// <summary>
+    /// Set while the controls are being filled in, so that isn't taken for the user's doing.
+    /// It starts set: a slider reports the value its range gives it while the window is still
+    /// being put together, before there is a model to tell.
+    /// </summary>
+    private bool showing = true;
 
     public MainWindow()
     {
