@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Retroglow: lighting and DPI control for the Ducky Secret M Retro mouse</title>
+    <meta name="description" content="Free, open-source app for Linux, macOS and Windows that controls the lighting and DPI of the Ducky Secret M Retro mouse: its lighting modes, one color of your choosing, and the seven DPI steps.">
+    <link rel="canonical" href="https://kombuchelada.github.io/retroglow/">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#e7eaee" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131619" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg">
+    <link rel="icon" type="image/png" href="images/icon.png">
+    <link rel="apple-touch-icon" href="images/icon.png">
+    <link rel="preload" href="kit/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="kit/kombuchelada.css">
+    <link rel="stylesheet" href="site.css">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Retroglow">
+    <meta property="og:title" content="Retroglow: lighting and DPI control for the Ducky Secret M Retro mouse">
+    <meta property="og:description" content="A small native app for Linux, macOS and Windows. Pick the mouse's lighting mode, put one color of your choosing on it, and set the DPI steps. Free and open source.">
+    <meta property="og:url" content="https://kombuchelada.github.io/retroglow/">
+    <meta property="og:image" content="https://kombuchelada.github.io/retroglow/images/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="Retroglow's app icon and its window on Linux, with the line: Lighting and DPI control for the Ducky Secret M Retro mouse">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Retroglow: lighting and DPI control for the Ducky Secret M Retro mouse">
+    <meta name="twitter:description" content="A small native app for Linux, macOS and Windows. Pick the mouse's lighting mode, put one color of your choosing on it, and set the DPI steps. Free and open source.">
+    <meta name="twitter:image" content="https://kombuchelada.github.io/retroglow/images/social-preview.png">
+    <meta name="twitter:image:alt" content="Retroglow's app icon and its window on Linux, with the line: Lighting and DPI control for the Ducky Secret M Retro mouse">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Retroglow",
+        "description": "A free, open-source app for Linux, macOS and Windows that controls the lighting and DPI of the Ducky Secret M Retro mouse: its lighting modes, one color of your choosing, and the seven DPI steps.",
+        "url": "https://kombuchelada.github.io/retroglow/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Linux, macOS 14 or later, Windows 10 version 2004 or later",
+        "downloadUrl": "https://github.com/Kombuchelada/retroglow/releases/latest",
+        "image": "https://kombuchelada.github.io/retroglow/images/icon.png",
+        "screenshot": [
+          "https://kombuchelada.github.io/retroglow/images/linux-window.png",
+          "https://kombuchelada.github.io/retroglow/images/macos-window-light.png",
+          "https://kombuchelada.github.io/retroglow/images/windows-window.png"
+        ],
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "sameAs": "https://github.com/Kombuchelada/retroglow",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="k-skip" href="#main">Skip to content</a>
+
+    <!-- Shared Kombuchelada header (identical on every site), then Retroglow's project bar.
+         Copy both as-is into other pages (e.g. site/privacy/index.html), prefixing the
+         relative paths (./, images/, #section links) with ../ there. Those pages link the
+         same stylesheets as ../kit/kombuchelada.css and ../site.css. -->
+    <header class="k-family"><div class="k-wrap"><a class="k-mark" href="https://kombuchelada.github.io/">Kombuchelada</a>
+      <nav aria-label="Kombuchelada"><a class="k-hide-m" href="https://kombuchelada.github.io/#projects">All projects</a><a href="https://kombuchelada.github.io/#help">Get help</a><a href="https://ko-fi.com/captain_dan">Support on Ko-fi</a></nav></div></header>
+    <header class="k-pbar"><div class="k-wrap"><a class="k-pname" href="./"><img class="icon" src="images/icon.svg" width="38" height="38" alt="">Retroglow</a>
+      <nav aria-label="Sections"><a href="#features">What it does</a><a href="#mice">Mice</a><a href="#status">Status</a><a href="#install">Install</a><a href="#good-to-know">Good to know</a><a href="privacy/">Privacy</a><a href="https://github.com/Kombuchelada/retroglow">GitHub</a></nav></div></header>
+
+    <main id="main" class="k-wrap">
+      <section class="k-hero">
+        <div>
+          <h1>Lighting and DPI control for the Ducky Secret M Retro mouse</h1>
+          <p class="k-lede">
+            The mouse comes with no software. It is set up with button shortcuts, and its lights
+            can only step through five built-in modes. Retroglow is a small native app for Linux,
+            macOS and Windows that talks to the mouse over USB and gives you a window for it: pick
+            the lighting mode, put one color of your choosing on it, and set the DPI steps.
+          </p>
+          <div class="k-actions">
+            <a class="k-btn k-primary" href="#install">Install Retroglow<small>Linux, macOS and Windows</small></a>
+            <a class="k-btn" href="https://github.com/Kombuchelada/retroglow">View on GitHub</a>
+          </div>
+          <div class="k-cmd"><code>brew install --cask kombuchelada/tap/retroglow</code></div>
+          <p class="k-fine">That command is for macOS with Homebrew: Linux and Windows are under <a href="#install">Install</a> · Free and open source (MIT) · Version 0.1.0 is the first, and <a href="#status">not everything has been checked on hardware yet</a></p>
+        </div>
+        <aside class="k-plate" aria-label="Retroglow at a glance">
+          <i class="k-rivet tl"></i><i class="k-rivet tr"></i><i class="k-rivet bl"></i><i class="k-rivet br"></i>
+          <div class="k-plate-head"><img class="icon" src="images/icon.svg" width="64" height="64" alt=""><div><div class="k-n">Retroglow</div><div class="k-by">Made by Kombuchelada</div></div></div>
+          <dl class="k-specs">
+            <div><dt>Mouse</dt><dd>Ducky Secret M Retro, wired, firmware V1.00.07</dd></div>
+            <div><dt>Runs on</dt><dd>Linux, macOS 14 or later, Windows 10 version 2004 or later</dd></div>
+            <div><dt>Install</dt><dd>apt, dnf or pacman; Homebrew or a zip; a folder that runs as it is</dd></div>
+            <div><dt>Checked</dt><dd>With the mouse on Linux. Not yet with one on macOS or Windows</dd></div>
+            <div><dt>Network</dt><dd>None: it makes no connections</dd></div>
+            <div><dt>License</dt><dd>MIT</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <div class="k-visual">
+        <div class="k-visual-row shots">
+          <figure>
+            <img src="images/linux-window.png" width="504" height="429" alt="Retroglow's window on Linux with KDE Plasma's Breeze style: the mouse is connected, Custom color is chosen with Cyan at 80% brightness, and DPI step 2 of 7 is in use at 800">
+            <figcaption>Linux (Qt, here in Plasma's Breeze)</figcaption>
+          </figure>
+          <figure>
+            <picture>
+              <source srcset="images/macos-window-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="images/macos-window-light.png" width="500" height="544" alt="The Mac window with Custom color chosen: Cyan at 80% brightness, the DPI light showing the DPI step, and DPI step 2 in use at 800">
+            </picture>
+            <figcaption>macOS (SwiftUI)</figcaption>
+          </figure>
+          <figure>
+            <img src="images/windows-window.png" width="540" height="670" alt="The Windows window with Custom color chosen: Cyan at 80% brightness, the DPI light showing the DPI step, and DPI step 2 in use at 800">
+            <figcaption>Windows (WinUI)</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <section class="k-sec" aria-labelledby="features">
+        <h2 id="features">What it does</h2>
+        <ul class="k-cells" style="--cols: 4; --cols-m: 1">
+          <li>
+            <h3>Lighting mode</h3>
+            <p>Color cycle, Breathe, On click, Steady or Off. The mouse keeps the choice itself,
+              with Retroglow closed or on another computer.</p>
+          </li>
+          <li>
+            <h3>Custom color</h3>
+            <p>One color on the wheel and the side strip, chosen by name or from a color picker, at
+              the brightness you set. The mouse has nowhere to store a color, so Retroglow paints
+              it on, and it lasts until the mouse loses power.</p>
+          </li>
+          <li>
+            <h3>Keep the color</h3>
+            <p>An optional helper starts when you log in and paints the color again whenever the
+              mouse is plugged in. It does nothing else, and nothing at all while no custom color
+              is asked for.</p>
+          </li>
+          <li>
+            <h3>DPI light</h3>
+            <p>While a custom color is on, the light under the mouse can show the DPI step, stay
+              fully lit, or stay off.</p>
+          </li>
+          <li>
+            <h3>DPI</h3>
+            <p>See which of the seven steps is in use, switch to another, and set the DPI of each.
+              These are saved in the mouse.</p>
+          </li>
+          <li>
+            <h3>Usable without telling colors apart</h3>
+            <p>What is chosen shows as a filled radio button, colors have names, and the connection
+              is a filled or hollow dot with words beside it.</p>
+          </li>
+          <li class="wide">
+            <h3>Small</h3>
+            <p>The part that talks to the mouse is a 500 KB program that uses a few megabytes of memory.
+              Each system gets a window built with its own toolkit, so it looks and behaves like
+              the rest of your desktop.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="k-sec" aria-labelledby="mice">
+        <h2 id="mice">Supported mice</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Mouse</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ducky Secret M Retro (<code>3233:000b</code>), firmware V1.00.07</td>
+              <td><strong>Developed with this mouse.</strong></td>
+            </tr>
+            <tr>
+              <td>The same mouse with other firmware</td>
+              <td><strong>Untested.</strong></td>
+            </tr>
+            <tr>
+              <td>Other Ducky mice</td>
+              <td><strong>Not supported.</strong> Nothing here was tried on one.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Retroglow only talks to a mouse with that USB ID.</p>
+      </section>
+
+      <section class="k-sec" aria-labelledby="status">
+        <h2 id="status">Status</h2>
+        <p>Version 0.1.0 is the first, and not everything has been checked on hardware yet:</p>
+        <table class="keyed">
+          <thead>
+            <tr><th scope="col">Part</th><th scope="col">How far it has been checked</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Linux</td>
+              <td>Used with the mouse: lighting modes, custom color, the DPI step.</td>
+            </tr>
+            <tr>
+              <td>macOS, Windows</td>
+              <td>The app builds, opens and runs its engine. <strong>Not yet run with a mouse plugged in.</strong></td>
+            </tr>
+            <tr>
+              <td>DPI of each step</td>
+              <td>The mouse stores a number per step. Retroglow shows it as DPI on the reading that
+                fits the lower steps (400, 800, 1200, 1600). <strong>The higher steps have not been
+                measured</strong>, and neither has what the mouse does with a value it wasn't
+                shipped with.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="k-sec" aria-labelledby="install">
+        <h2 id="install">Install</h2>
+
+        <h3 id="linux">Linux</h3>
+        <div class="k-split">
+          <div>
+            <p>
+              Add the <a href="https://kombuchelada.github.io/packages/">Kombuchelada package repository</a>
+              for your distribution once, then install <code>retroglow</code>. It updates with the
+              rest of your system.
+            </p>
+            <p>
+              The package installs a udev rule that lets the person logged in use the mouse's
+              command interface. If the mouse was plugged in during the install and Retroglow says
+              it has no permission, unplug it and plug it in again.
+            </p>
+            <p>The window is Qt 6, so it takes on your desktop's style: Breeze on KDE Plasma.</p>
+          </div>
+          <figure class="shot">
+            <img src="images/linux-window-modes.png" width="504" height="429" loading="lazy" alt="The Linux window with the mouse's Breathe mode chosen: the color, brightness, DPI light and keep-this-color controls are greyed out">
+            <figcaption>The Linux window with one of the mouse's own modes, Breathe, chosen.</figcaption>
+          </figure>
+        </div>
+
+        <p class="for"><strong>Debian, Ubuntu, Linux Mint</strong> (Ubuntu 22.04 or Debian 12 and later):</p>
+        <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/kombuchelada.asc https://kombuchelada.github.io/packages/key.asc
+echo "deb [signed-by=/etc/apt/keyrings/kombuchelada.asc] https://kombuchelada.github.io/packages/apt stable main" | sudo tee /etc/apt/sources.list.d/kombuchelada.list
+sudo apt update
+sudo apt install retroglow</code></pre>
+
+        <p class="for"><strong>Fedora</strong> (and AlmaLinux, Rocky Linux or RHEL 9 with EPEL enabled):</p>
+        <pre><code>sudo curl -fsSL -o /etc/yum.repos.d/kombuchelada.repo https://kombuchelada.github.io/packages/rpm/kombuchelada.repo
+sudo dnf install retroglow</code></pre>
+
+        <p class="for"><strong>Arch Linux:</strong></p>
+        <pre><code>curl -fsSL https://kombuchelada.github.io/packages/key.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key A268521A4870053F4D8B494E7D226F0F9384A49D
+printf '\n[kombuchelada]\nServer = https://kombuchelada.github.io/packages/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy retroglow</code></pre>
+
+        <p>
+          The packages are signed with the key
+          <code>A268 521A 4870 053F 4D8B  494E 7D22 6F0F 9384 A49D</code>. Each
+          <a href="https://github.com/Kombuchelada/retroglow/releases">release</a> also has the
+          <code>.deb</code>, the <code>.rpm</code> and the Arch package to download, for x86-64 and
+          64-bit ARM.
+        </p>
+
+        <div class="k-split">
+          <div>
+            <h3 id="macos">macOS</h3>
+            <pre><code>brew install --cask kombuchelada/tap/retroglow</code></pre>
+            <p>
+              Or download <code>Retroglow-&lt;version&gt;.zip</code> from the
+              <a href="https://github.com/Kombuchelada/retroglow/releases/latest">latest release</a>,
+              unzip it and move Retroglow to Applications. macOS 14 or later, Apple silicon or
+              Intel. The app is signed and notarized, and runs in the App Sandbox with access to
+              USB and nothing else.
+            </p>
+          </div>
+          <div>
+            <h3 id="windows">Windows</h3>
+            <p>
+              Download <code>Retroglow-&lt;version&gt;-x64.zip</code> from the
+              <a href="https://github.com/Kombuchelada/retroglow/releases/latest">latest release</a>,
+              unzip it anywhere and run <code>Retroglow.exe</code> in it. Nothing else needs
+              installing. Windows 10 version 2004 or later, on a 64-bit Intel or AMD PC.
+            </p>
+            <p>
+              The download isn't signed, so Windows asks before running it the first time: choose
+              <strong>More info</strong>, then <strong>Run anyway</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="k-sec" aria-labelledby="good-to-know">
+        <h2 id="good-to-know">Good to know</h2>
+        <ul>
+          <li><strong>Closing the window keeps the color.</strong> A painted color stays until the
+            mouse loses power. Turn on "Keep this color after replugging or restarting" to have it
+            put back.</li>
+          <li><strong>Steady is the mouse's own steady color</strong>, which Retroglow can't
+            change: where the mouse keeps it hasn't been found. Custom color is the way to choose
+            one.</li>
+          <li><strong>The mouse's own shortcuts still work.</strong> If you change the mode or the
+            DPI step with the mouse's buttons, the window follows within a second.</li>
+          <li><strong>Each DPI change is a write to the mouse's own storage</strong>, so Retroglow
+            sends a value once you've stopped changing it, not at every step on the way.</li>
+          <li><strong>No network.</strong> Retroglow makes no connections and collects nothing.
+            Its settings are one small text file on your computer. The
+            <a href="privacy/">privacy page</a> says where it is.</li>
+        </ul>
+      </section>
+
+      <section class="k-sec" aria-labelledby="built">
+        <h2 id="built">How it's built</h2>
+        <p>Retroglow is four programs that share one design:</p>
+        <table class="keyed">
+          <thead>
+            <tr><th scope="col">Folder</th><th scope="col">Written in</th><th scope="col">What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>engine/</code></td>
+              <td>Rust</td>
+              <td>Everything to do with the mouse: the protocol, the settings file, the login
+                helper. The same program on all three systems.</td>
+            </tr>
+            <tr>
+              <td><code>linux/</code></td>
+              <td>C++, Qt 6 Widgets</td>
+              <td>The Linux window.</td>
+            </tr>
+            <tr>
+              <td><code>macos/</code></td>
+              <td>Swift, SwiftUI</td>
+              <td>The Mac window.</td>
+            </tr>
+            <tr>
+              <td><code>windows/</code></td>
+              <td>C#, WinUI 3</td>
+              <td>The Windows window.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Each window runs the engine as a child program and they talk in lines of text, which
+          <a href="https://github.com/Kombuchelada/retroglow/blob/main/docs/ENGINE.md">docs/ENGINE.md</a>
+          describes. The examples in
+          <a href="https://github.com/Kombuchelada/retroglow/blob/main/docs/engine-lines.txt">docs/engine-lines.txt</a>
+          are read by the tests of all four, so none can drift from the others unnoticed.
+        </p>
+        <pre><code>(cd engine &amp;&amp; cargo test)                    # the engine, anywhere
+scripts/linux-window.sh                      # the Linux window and its tests, in Docker
+scripts/linux-packages.sh                    # the .deb, the .rpm and the Arch package
+scripts/linux-packages-check.sh              # each installed in a clean container
+(cd macos &amp;&amp; swift test)                     # the Mac window's model, on a Mac
+scripts/macos-app.sh                         # Retroglow.app
+(cd windows &amp;&amp; dotnet test --project Tests)  # the Windows window's model, anywhere
+scripts/windows-app.ps1                      # the Windows folder, on Windows</code></pre>
+        <p>
+          No test touches a real mouse: the engine's tests run against a stand-in that behaves as
+          the real one was seen to, and the windows' tests against a stand-in engine.
+        </p>
+      </section>
+
+      <section class="k-sec" aria-labelledby="protocol">
+        <h2 id="protocol">The protocol</h2>
+        <p>
+          How the mouse is talked to was worked out by sending it packets and watching. All of it
+          is written down, with every packet and reply, in
+          <a href="https://github.com/Kombuchelada/ducky-secret-m-retro-protocol">ducky-secret-m-retro-protocol</a>,
+          for anyone who wants to add the mouse to OpenRGB or anything else.
+        </p>
+      </section>
+
+      <section class="k-sec" aria-labelledby="links">
+        <h2 id="links">Links</h2>
+        <ul>
+          <li><a href="https://github.com/Kombuchelada/retroglow">Source code on GitHub</a></li>
+          <li><a href="https://github.com/Kombuchelada/retroglow/releases">Releases</a> and the
+            <a href="https://github.com/Kombuchelada/retroglow/blob/main/CHANGELOG.md">changelog</a></li>
+          <li><a href="https://github.com/Kombuchelada/ducky-secret-m-retro-protocol">The mouse's protocol</a>: every packet and reply</li>
+          <li><a href="https://kombuchelada.github.io/packages/">The Kombuchelada package repository</a> for apt, dnf and pacman</li>
+          <li><a href="privacy/">Privacy</a>: what Retroglow keeps, and where</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Shared footer: copy as-is into other pages, prefixing privacy/ with ../ there. -->
+    <footer class="k-foot"><div class="k-wrap">
+      <div><strong>Kombuchelada</strong><br>Retroglow is one of a dozen small, free tools.</div>
+      <div class="k-links"><a href="https://github.com/Kombuchelada/kombuchelada.github.io/discussions">Ask a question</a><a href="https://github.com/Kombuchelada/retroglow/issues/new/choose">Report a bug</a><a href="https://ko-fi.com/captain_dan">Support on Ko-fi</a><a href="https://kombuchelada.github.io/">All projects</a></div>
+      <div class="k-notes">
+        <p>Free and open source, released under the <a href="https://github.com/Kombuchelada/retroglow/blob/main/LICENSE">MIT License</a>. <a href="privacy/">Privacy</a>.</p>
+        <p>Retroglow is an independent project. It is not affiliated with, endorsed by or supported by DuckyChannel International Co., Ltd. Ducky's names and marks belong to their owner and are used here only to say which mouse this is for. Sending commands to your mouse is at your own risk.</p>
+        <p>Visits are counted anonymously with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, without cookies.</p>
+      </div>
+    </div></footer>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "db69011cd27e475a91346038a0aadecf"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

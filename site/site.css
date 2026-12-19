@@ -1,0 +1,50 @@
+/* Retroglow site: only what the shared kit (kit/kombuchelada.css) doesn't cover.
+   Every page links it after the kit: the landing page as "site.css", a nested page
+   (such as privacy/index.html) as "../site.css". Colors come from kit tokens, so light
+   and dark both work. Meaning never rides on color alone. */
+
+/* The light under the mouse on Retroglow's icon. It paints only the plate's top band. */
+:root {
+  --accent: #ff7a2a;
+}
+
+/* The icon is drawn on the macOS icon grid, with a transparent margin around its tile.
+   Enlarge it so the tile fills the kit's icon box, and drop the kit's hairline ring, which
+   would otherwise circle the empty margin. */
+.k-pname img.icon { width: 38px; height: 38px; margin: -4px; border-radius: 0; box-shadow: none; }
+.k-plate-head img.icon { width: 64px; height: 64px; margin: -6px; border-radius: 0; box-shadow: none; }
+
+/* The pictures of the three windows. A hairline keeps a window's edge visible where it is
+   the same shade as the plate behind it. */
+.k-visual-row.shots img, figure.shot img { display: block; width: 100%; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
+
+/* A picture beside text in a section, no wider than it was taken. */
+figure.shot { margin: 0; max-width: 504px; }
+figure.shot figcaption { font-size: .9rem; color: var(--graphite); margin-top: .75rem; }
+
+/* Seven features in four columns: the last takes the two cells left over. One column on
+   phones, where there is nothing to span. */
+@media (min-width: 761px) {
+  .k-cells > .wide { grid-column: span 2; }
+}
+
+/* Text and headings inside the two halves of a split read as they do in a section. */
+.k-sec > .k-split { margin-top: 1.25rem; }
+.k-sec > .k-split + .k-split { margin-top: 1.75rem; }
+.k-split h3 { margin: 0 0 .5rem; }
+.k-split p { color: var(--text-2); max-width: var(--measure); }
+.k-split p:last-child { margin-bottom: 0; }
+
+/* The line naming a distribution sits close to its commands. */
+.k-sec > p.for { margin: 1.5rem 0 .5rem; }
+
+/* Long inline code (paths, the key's fingerprint) wraps instead of pushing the page
+   sideways on phones. */
+.k-sec p, .k-sec li, .k-prose p, .k-prose li { overflow-wrap: break-word; }
+
+/* A table whose first column is a short name: keep the name on one line where there is
+   room, and never break a folder's name in two. */
+table.keyed td:first-child code { white-space: nowrap; }
+@media (min-width: 761px) {
+  table.keyed td:first-child { white-space: nowrap; }
+}

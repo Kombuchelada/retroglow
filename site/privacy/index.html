@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy · Retroglow</title>
+    <meta name="description" content="Retroglow makes no network connections and collects nothing. It keeps one small settings file on your computer and talks only to the mouse over USB.">
+    <link rel="canonical" href="https://kombuchelada.github.io/retroglow/privacy/">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#e7eaee" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131619" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="../images/icon.svg">
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="apple-touch-icon" href="../images/icon.png">
+    <link rel="preload" href="../kit/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../kit/kombuchelada.css">
+    <link rel="stylesheet" href="../site.css">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Retroglow">
+    <meta property="og:title" content="Privacy · Retroglow">
+    <meta property="og:description" content="Retroglow makes no network connections and collects nothing. It keeps one small settings file on your computer and talks only to the mouse over USB.">
+    <meta property="og:url" content="https://kombuchelada.github.io/retroglow/privacy/">
+    <meta property="og:image" content="https://kombuchelada.github.io/retroglow/images/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="Retroglow's app icon and its window on Linux, with the line: Lighting and DPI control for the Ducky Secret M Retro mouse">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Privacy · Retroglow">
+    <meta name="twitter:description" content="Retroglow makes no network connections and collects nothing. It keeps one small settings file on your computer and talks only to the mouse over USB.">
+    <meta name="twitter:image" content="https://kombuchelada.github.io/retroglow/images/social-preview.png">
+    <meta name="twitter:image:alt" content="Retroglow's app icon and its window on Linux, with the line: Lighting and DPI control for the Ducky Secret M Retro mouse">
+  </head>
+  <body>
+    <a class="k-skip" href="#main">Skip to content</a>
+
+    <header class="k-family"><div class="k-wrap"><a class="k-mark" href="https://kombuchelada.github.io/">Kombuchelada</a>
+      <nav aria-label="Kombuchelada"><a class="k-hide-m" href="https://kombuchelada.github.io/#projects">All projects</a><a href="https://kombuchelada.github.io/#help">Get help</a><a href="https://ko-fi.com/captain_dan">Support on Ko-fi</a></nav></div></header>
+    <header class="k-pbar"><div class="k-wrap"><a class="k-pname" href="../"><img class="icon" src="../images/icon.svg" width="38" height="38" alt="">Retroglow</a>
+      <nav aria-label="Sections"><a href="../#features">What it does</a><a href="../#mice">Mice</a><a href="../#status">Status</a><a href="../#install">Install</a><a href="../#good-to-know">Good to know</a><a href="./" aria-current="page">Privacy</a><a href="https://github.com/Kombuchelada/retroglow">GitHub</a></nav></div></header>
+
+    <main id="main" class="k-wrap">
+      <article class="k-prose">
+        <h1>Privacy</h1>
+        <p class="k-meta">Retroglow, the app for the Ducky Secret M Retro mouse · December 2026</p>
+
+        <p>
+          <strong>Retroglow collects nothing.</strong> It makes no network connections, has no
+          accounts, and has no analytics or crash reporting in it. Nothing about you, your computer
+          or your mouse leaves your computer.
+        </p>
+
+        <h2 id="mouse">What it talks to</h2>
+        <p>
+          Only the mouse, over USB. Retroglow sends the mouse lighting and DPI commands and reads
+          back its lighting mode, its DPI steps and its firmware version, to show them in the
+          window. It only talks to a mouse with the Ducky Secret M Retro's USB ID,
+          <code>3233:000b</code>.
+        </p>
+        <p>
+          On macOS the app runs in the App Sandbox with access to USB and nothing else: it has no
+          permission to use the network.
+        </p>
+
+        <h2 id="settings">What it keeps on your computer</h2>
+        <p>
+          One small text file, <code>settings.conf</code>: a few <code>key = value</code> lines you
+          can read and edit. It holds whether a custom color is on, the color, its brightness, what
+          the DPI light shows, and whether the color is kept after replugging or restarting.
+        </p>
+        <div class="k-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">System</th><th scope="col">Where the file is</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Linux</td><td><code>~/.config/retroglow/settings.conf</code>, or under <code>$XDG_CONFIG_HOME</code> if you have set it</td></tr>
+              <tr><td>macOS</td><td>In the app's group container: the folder under <code>~/Library/Group Containers</code> whose name ends in <code>io.github.kombuchelada.retroglow</code></td></tr>
+              <tr><td>Windows</td><td><code>%APPDATA%\Retroglow\settings.conf</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The same folder holds lock files, which keep two copies of Retroglow from talking to the
+          mouse at once. Nothing is written in them.
+        </p>
+        <p>
+          The mouse's own lighting mode and its DPI steps are not in the file: the mouse stores
+          those itself.
+        </p>
+
+        <h2 id="helper">The login helper</h2>
+        <p>
+          "Keep this color after replugging or restarting" is off until you turn it on. While it is
+          on, your system starts a helper when you log in, which paints the color again whenever
+          the mouse is plugged in. For that, Retroglow adds a login entry for your user: an
+          autostart file on Linux (<code>~/.config/autostart/retroglow-helper.desktop</code>), a
+          login item on macOS, and a value under your user's Run key on Windows. Turning the option
+          off takes the entry away. The helper makes no network connections either.
+        </p>
+
+        <h2 id="updates">Updates</h2>
+        <p>
+          Retroglow doesn't look for updates itself. On Linux your package manager brings them from
+          the <a href="https://kombuchelada.github.io/packages/">Kombuchelada package repository</a>,
+          on macOS Homebrew does if you installed with it, and otherwise you download a new
+          <a href="https://github.com/Kombuchelada/retroglow/releases">release</a> from GitHub.
+          Those downloads are made by your system or your browser, and GitHub serves them.
+        </p>
+
+        <h2 id="website">This website</h2>
+        <p>
+          These pages are plain files served by GitHub Pages, and they set no cookies. Visits
+          are counted with
+          <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>,
+          which loads one script from Cloudflare and counts page views without cookies and
+          without following anyone from site to site. Nothing else comes from another site:
+          the font is served from here.
+        </p>
+        <p>
+          GitHub, as the host, and Cloudflare, for the count, receive what any web server does
+          when you open a page, such as your IP address. GitHub's
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>
+          and
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's</a>
+          say what they do with that. The app itself has none of this in it.
+        </p>
+
+        <h2 id="questions">Questions</h2>
+        <p>
+          Retroglow's source is public, so all of this can be checked in
+          <a href="https://github.com/Kombuchelada/retroglow">its repository</a>. To ask something,
+          <a href="https://github.com/Kombuchelada/kombuchelada.github.io/discussions">start a discussion</a>
+          or <a href="https://github.com/Kombuchelada/retroglow/issues/new/choose">open an issue</a>.
+          If this page changes, the change shows in
+          <a href="https://github.com/Kombuchelada/retroglow/commits/main/site/privacy/index.html">its history</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer class="k-foot"><div class="k-wrap">
+      <div><strong>Kombuchelada</strong><br>Retroglow is one of a dozen small, free tools.</div>
+      <div class="k-links"><a href="https://github.com/Kombuchelada/kombuchelada.github.io/discussions">Ask a question</a><a href="https://github.com/Kombuchelada/retroglow/issues/new/choose">Report a bug</a><a href="https://ko-fi.com/captain_dan">Support on Ko-fi</a><a href="https://kombuchelada.github.io/">All projects</a></div>
+      <div class="k-notes">
+        <p>Free and open source, released under the <a href="https://github.com/Kombuchelada/retroglow/blob/main/LICENSE">MIT License</a>. <a href="./">Privacy</a>.</p>
+        <p>Retroglow is an independent project. It is not affiliated with, endorsed by or supported by DuckyChannel International Co., Ltd. Ducky's names and marks belong to their owner and are used here only to say which mouse this is for. Sending commands to your mouse is at your own risk.</p>
+        <p>Visits are counted anonymously with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, without cookies.</p>
+      </div>
+    </div></footer>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "db69011cd27e475a91346038a0aadecf"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

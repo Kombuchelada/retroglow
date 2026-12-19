@@ -37,7 +37,8 @@ of these. `scripts/check-release-secrets.sh` is that check.
 
 They are the same values Glowbar's release uses, without the installer certificate. GitHub
 doesn't let a secret be read back or copied between repositories, so they are set again
-here: `gh secret set <NAME> --repo Kombuchelada/retroglow`, with the value on standard input.
+here. `scripts/setup-release-secrets.sh`, run on the Mac that holds the certificate, asks
+for each one in turn and stores it; a step can be skipped to keep what is already set.
 
 ## What a release holds
 

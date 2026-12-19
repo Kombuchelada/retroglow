@@ -39,8 +39,8 @@ it: pick the lighting mode, put one color of your choosing on it, and set the DP
   each. These are saved in the mouse.
 - **Usable without telling colors apart**: what is chosen shows as a filled radio button,
   colors have names, and the connection is a filled or hollow dot with words beside it.
-- **Small**: the part that talks to the mouse is a 500 KB program using about 3 MB of
-  memory. Each system gets a window built with its own toolkit, so it looks and behaves like
+- **Small**: the part that talks to the mouse is a 500 KB program that uses a few megabytes
+  of memory. Each system gets a window built with its own toolkit, so it looks and behaves like
   the rest of your desktop.
 
 | Linux (Qt, here in Plasma's Breeze) | macOS (SwiftUI) | Windows (WinUI) |
@@ -55,7 +55,7 @@ it: pick the lighting mode, put one color of your choosing on it, and set the DP
 | The same mouse with other firmware | Untested |
 | Other Ducky mice | Not supported: nothing here was tried on one |
 
-Retroglow only talks to a mouse with that USB ID. Wired only: the mouse is wired.
+Retroglow only talks to a mouse with that USB ID.
 
 ## Status
 
@@ -126,7 +126,7 @@ and notarized, and runs in the App Sandbox with access to USB and nothing else.
 Download `Retroglow-<version>-x64.zip` from the
 [latest release](https://github.com/Kombuchelada/retroglow/releases/latest), unzip it
 anywhere and run `Retroglow.exe` in it. Nothing else needs installing. Windows 10 version
-2004 or later.
+2004 or later, on a 64-bit Intel or AMD PC.
 
 The download isn't signed, so Windows asks before running it the first time: choose
 **More info**, then **Run anyway**.
