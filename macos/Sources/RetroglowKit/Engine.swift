@@ -15,6 +15,10 @@ public final class Engine {
     private var stopping = false
     /// The last thing the engine said on its standard error: why it ended, when it ends.
     private var complaint: String?
+    private var readers: [LineReader] = []
+    private var hasEnded = false
+    private var lastWordsRead = false
+    private var reported = false
 
     /// The engine inside the app, beside the app's own program.
     public static var bundled: URL? {
@@ -49,22 +53,15 @@ public final class Engine {
             onFailure("Could not start Retroglow's engine: \(error.localizedDescription)")
             return
         }
-        Task { [weak self] in
-            for try await line in output.fileHandleForReading.bytes.lines {
-                guard let message = Lines.read(line) else { continue }
+        readers = [
+            LineReader(output.fileHandleForReading) { [weak self] line in
+                guard let line, let message = Lines.read(line) else { return }
                 self?.onMessage(message)
-            }
-        }
-        Task { [weak self] in
-            for try await line in errors.fileHandleForReading.bytes.lines {
-                // Passed on to whoever is reading this app's own standard error.
-                FileHandle.standardError.write(Data((line + "\n").utf8))
-                let words = line.trimmingPrefix("retroglow-engine: ")
-                if !words.isEmpty {
-                    self?.complaint = String(words)
-                }
-            }
-        }
+            },
+            LineReader(errors.fileHandleForReading) { [weak self] line in
+                self?.heardError(line)
+            },
+        ]
     }
 
     /// Lets the engine finish what it was asked and save, and waits for it to end.
@@ -104,12 +101,35 @@ public final class Engine {
         try? input.fileHandleForWriting.write(contentsOf: Data((line + "\n").utf8))
     }
 
-    private func ended() {
-        guard !stopping else { return }
-        // Its last words may still be on their way through the pipe.
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(100))
-            self.onFailure(self.complaint ?? "Retroglow's engine stopped. Quit Retroglow and open it again.")
+    private func heardError(_ line: String?) {
+        guard let line else {
+            lastWordsRead = true
+            reportEnd()
+            return
         }
+        // Passed on to whoever is reading this app's own standard error.
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+        let words = line.trimmingPrefix("retroglow-engine: ")
+        if !words.isEmpty {
+            complaint = String(words)
+        }
+    }
+
+    private func ended() {
+        hasEnded = true
+        reportEnd()
+        // Its last words are normally read by now. Something else holding its standard
+        // error open must not keep the window from saying that the engine is gone.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.lastWordsRead = true
+            self?.reportEnd()
+        }
+    }
+
+    /// Says why the engine ended, once, when it has ended and its last words are in.
+    private func reportEnd() {
+        guard hasEnded, lastWordsRead, !stopping, !reported else { return }
+        reported = true
+        onFailure(complaint ?? "Retroglow's engine stopped. Quit Retroglow and open it again.")
     }
 }

@@ -12,8 +12,8 @@ import SwiftUI
 @MainActor
 func picture(of lines: [String], appearance: NSAppearance.Name, to file: URL) async throws {
     let script = FileManager.default.temporaryDirectory.appendingPathComponent("retroglow-pictures-engine-\(UUID().uuidString)")
-    let said = lines.map { "echo '\($0)'" }.joined(separator: "\n")
-    try "#!/bin/sh\n\(said)\nexec cat > /dev/null\n".write(to: script, atomically: true, encoding: .utf8)
+    let said = lines.joined(separator: "\n")
+    try "#!/bin/sh\ncat <<'LINES'\n\(said)\nLINES\nexec cat > /dev/null\n".write(to: script, atomically: true, encoding: .utf8)
     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
     defer { try? FileManager.default.removeItem(at: script) }
 

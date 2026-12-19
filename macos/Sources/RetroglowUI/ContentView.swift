@@ -85,7 +85,11 @@ public struct ContentView: View {
     }
 
     private var brightness: Binding<Double> {
-        Binding { Double(model.brightness) } set: { model.brightness = Int($0.rounded()) }
+        Binding {
+            Double(model.brightness)
+        } set: {
+            model.brightness = Int($0.rounded())
+        }
     }
 }
 
