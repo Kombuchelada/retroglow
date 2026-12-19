@@ -123,8 +123,12 @@ impl Device {
             }
             (0x51, 0x40, State::Config) => {
                 self.dpi.copy_from_slice(&report[4..]);
+                // This write is answered with the whole of what was written.
+                reply = *report;
                 true
             }
+            // Saving outside a session was never tried on the real mouse. This one refuses
+            // it, so the engine is held to the order that was seen to work.
             (0x50, 0x55, State::Config) => {
                 self.saved_mode = self.mode;
                 self.saved_dpi = self.dpi;
@@ -132,6 +136,10 @@ impl Device {
                 true
             }
             (0xC0, 0xF0, State::Paint) => true,
+            (0xC0, 0x00, State::Paint) => {
+                self.lights = [[report[4], report[5], report[6]]; 11];
+                true
+            }
             (0xC0, 0x01, State::Paint) => {
                 for entry in report[4..].as_chunks::<4>().0.iter().take(usize::from(report[2])) {
                     if let Some(light) = self.lights.get_mut(usize::from(entry[0])) {
@@ -145,7 +153,7 @@ impl Device {
         if !accepted {
             reply = [0; REPORT_SIZE];
             reply[..2].copy_from_slice(&[0xFF, 0xAA]);
-            reply[4..6].copy_from_slice(&report[..2]);
+            reply[4..7].copy_from_slice(&report[..3]);
         }
         reply
     }

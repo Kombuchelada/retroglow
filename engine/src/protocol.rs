@@ -201,7 +201,8 @@ pub struct Dpi {
 impl Dpi {
     /// How many steps the DPI button goes through.
     pub const STEPS: usize = 7;
-    /// The finest setting of the mouse's sensor (a PixArt PMW3389).
+    /// The highest DPI the mouse's manual lists. Not measured: so far only the table the
+    /// mouse came with has been written back to it.
     pub const MAX: u32 = 16_000;
     pub const MIN: u32 = 100;
     /// What one unit of a step's value is worth.
@@ -222,12 +223,13 @@ impl Dpi {
         self.block[0] = step.min(Dpi::STEPS as u8 - 1);
     }
 
-    /// The DPI of a step: the mouse stores one less than the DPI in hundreds.
+    /// The DPI of a step, taking the mouse to store one less than the DPI in hundreds. That
+    /// fits the lower steps it came with (03 for 400, 07 for 800) and is not yet measured.
     pub fn value(&self, step: usize) -> u32 {
         (u32::from(self.block[2 + step]) + 1) * Dpi::UNIT
     }
 
-    /// Sets a step's DPI, rounded to the hundred and kept within what the sensor can do. The
+    /// Sets a step's DPI, rounded to the hundred and kept within [`Dpi::MIN`] and [`Dpi::MAX`]. The
     /// mouse holds the table twice, and both copies are set.
     pub fn set_value(&mut self, step: usize, dpi: u32) {
         let stored = ((dpi.clamp(Dpi::MIN, Dpi::MAX) + Dpi::UNIT / 2) / Dpi::UNIT - 1) as u8;
