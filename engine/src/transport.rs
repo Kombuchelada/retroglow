@@ -146,9 +146,10 @@ mod platform {
 
 #[cfg(not(target_os = "linux"))]
 mod platform {
+    use std::sync::{Mutex, PoisonError};
     use std::time::Instant;
 
-    use hidapi::{HidApi, HidDevice};
+    use hidapi::{DeviceInfo, HidApi, HidDevice, HidError};
 
     use super::{REPLY_TIMEOUT, Transport, TransportError};
     use crate::protocol::{PRODUCT_ID, REPORT_SIZE, Report, USAGE_PAGE, VENDOR_ID, answers};
@@ -157,31 +158,53 @@ mod platform {
         device: HidDevice,
     }
 
-    fn api() -> Result<HidApi, TransportError> {
-        // An empty list to start with, so only this mouse's interfaces are ever looked up.
-        HidApi::disable_device_discovery();
-        let mut api = HidApi::new().map_err(|error| TransportError::Io(error.to_string()))?;
-        // macOS would otherwise take the interface for this program alone.
-        #[cfg(target_os = "macos")]
-        api.set_open_exclusive(false);
-        api.add_devices(VENDOR_ID, PRODUCT_ID).map_err(|error| TransportError::Io(error.to_string()))?;
-        Ok(api)
+    /// hidapi's context. Making one lists every HID device on the machine, so one is made,
+    /// kept, and from then on asked about this mouse alone.
+    static API: Mutex<Option<HidApi>> = Mutex::new(None);
+
+    /// Whether an entry in hidapi's list is the mouse's command interface: the one of the
+    /// mouse's three with the vendor-defined usage page FF00. The page by itself says
+    /// nothing, many devices have it: a MacBook's own keyboard and trackpad, for one.
+    pub fn is_command_interface(vendor_id: u16, product_id: u16, usage_page: u16) -> bool {
+        vendor_id == VENDOR_ID && product_id == PRODUCT_ID && usage_page == USAGE_PAGE
+    }
+
+    fn io(error: HidError) -> TransportError {
+        TransportError::Io(error.to_string())
+    }
+
+    /// Looks for the mouse's command interface and hands what it finds to `then`, along
+    /// with the context that can open it.
+    fn look<T>(then: impl FnOnce(&HidApi, Option<&DeviceInfo>) -> T) -> Result<T, TransportError> {
+        let mut kept = API.lock().unwrap_or_else(PoisonError::into_inner);
+        let api = match kept.take() {
+            Some(api) => api,
+            None => {
+                let api = HidApi::new().map_err(io)?;
+                // macOS would otherwise take the interface for this program alone.
+                #[cfg(target_os = "macos")]
+                api.set_open_exclusive(false);
+                api
+            }
+        };
+        let api = kept.insert(api);
+        api.reset_devices().map_err(io)?;
+        api.add_devices(VENDOR_ID, PRODUCT_ID).map_err(io)?;
+        let found = api.device_list().find(|device| is_command_interface(device.vendor_id(), device.product_id(), device.usage_page()));
+        Ok(then(api, found))
     }
 
     pub fn present() -> bool {
-        api().is_ok_and(|api| api.device_list().any(|device| device.usage_page() == USAGE_PAGE))
+        look(|_, found| found.is_some()).unwrap_or(false)
     }
 
     pub fn open() -> Result<Hid, TransportError> {
-        let api = api()?;
-        let info = api.device_list().find(|device| device.usage_page() == USAGE_PAGE).ok_or(TransportError::NotFound)?;
-        let device = info.open_device(&api).map_err(|error| TransportError::Io(error.to_string()))?;
+        let device = look(|api, found| found.map(|info| info.open_device(api)))?.ok_or(TransportError::NotFound)?.map_err(io)?;
         Ok(Hid { device })
     }
 
     impl Transport for Hid {
         fn exchange(&mut self, report: &Report) -> Result<Report, TransportError> {
-            let io = |error: hidapi::HidError| TransportError::Io(error.to_string());
             let mut reply = [0; REPORT_SIZE];
             // Whatever is waiting answers something sent earlier, by this program or another.
             while self.device.read_timeout(&mut reply, 0).map_err(io)? > 0 {}
@@ -205,5 +228,4 @@ mod platform {
     }
 }
 
-#[cfg(target_os = "linux")]
 pub use platform::is_command_interface;
