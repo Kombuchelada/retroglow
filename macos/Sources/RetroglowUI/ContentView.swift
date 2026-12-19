@@ -1,4 +1,3 @@
-import AppKit
 import RetroglowKit
 import SwiftUI
 
@@ -80,6 +79,11 @@ public struct ContentView: View {
             }
         }
         .formStyle(.grouped)
+        // The form is as tall as what is in it, so there is nothing to scroll to. Left to
+        // itself it still shows a scroll bar when a mouse is plugged in, over a fraction of
+        // a point of rounding under the title bar.
+        .scrollDisabled(true)
+        .scrollIndicators(.never)
         .frame(width: 500)
         .fixedSize()
     }
@@ -170,25 +174,9 @@ private struct ColorRow: View {
             }
             .labelsHidden()
             .fixedSize()
-            ColorPicker("Any color", selection: swatch, supportsOpacity: false)
-                .labelsHidden()
+            ColorWell(color: $color)
+                .frame(width: 44, height: 24)
                 .help("Any color")
         }
-    }
-
-    private var swatch: Binding<Color> {
-        Binding {
-            Color(.sRGB, red: Double(color.red) / 255, green: Double(color.green) / 255, blue: Double(color.blue) / 255)
-        } set: { chosen in
-            guard let srgb = NSColor(chosen).usingColorSpace(.sRGB) else { return }
-            let channel = { (value: CGFloat) in UInt8((value * 255).rounded().clamped(to: 0...255)) }
-            color = RGB(red: channel(srgb.redComponent), green: channel(srgb.greenComponent), blue: channel(srgb.blueComponent))
-        }
-    }
-}
-
-extension Comparable {
-    fileprivate func clamped(to range: ClosedRange<Self>) -> Self {
-        min(max(self, range.lowerBound), range.upperBound)
     }
 }
