@@ -2,6 +2,7 @@
   <!-- The Windows window: WinUI 3, over windows/Core. Built on Windows only.
          unpackaged (the zip on the releases page):  dotnet publish -r win-x64
          packaged (the Microsoft Store):             the same with -p:WindowsPackageType=MSIX
+                                                     and the properties further down
        scripts/windows-app.ps1 does both. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -36,5 +37,13 @@
   <!-- The engine, built first by scripts/windows-app.ps1 or CI, beside the window. -->
   <ItemGroup Condition="'$(RetroglowEngine)' != ''">
     <Content Include="$(RetroglowEngine)" Link="retroglow-engine.exe" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The Microsoft Store package. scripts/windows-app.ps1 -Store gives it its manifest,
+       Store\Package.appxmanifest with the version filled in, and the engine a second time
+       under the name that makes it the login helper. -->
+  <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+    <AppxManifest Include="$(RetroglowAppxManifest)" />
+    <Content Include="Assets\Store\*.png" />
+    <Content Include="$(RetroglowHelper)" Link="retroglow-helper.exe" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

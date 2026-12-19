@@ -153,6 +153,15 @@ jobs:
           name: Retroglow-windows-x64-unsigned
           path: build/windows/Retroglow-*-x64/
           if-no-files-found: error
+      - name: Build the Microsoft Store package, unsigned
+        shell: pwsh
+        run: scripts/windows-app.ps1 -Store
+      - name: Keep the Store package
+        uses: actions/upload-artifact@v7
+        with:
+          name: Retroglow-windows-x64-store-unsigned
+          path: build/windows/Retroglow-*-x64.msix
+          if-no-files-found: error
 
   actionlint:
     name: Workflow lint (actionlint)

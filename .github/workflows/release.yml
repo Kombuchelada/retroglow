@@ -189,6 +189,16 @@ jobs:
           name: release-windows
           path: build/windows/Retroglow-${{ env.VERSION }}-x64.zip
           if-no-files-found: error
+      # Not part of the GitHub release: nobody can install an unsigned package. It is what is
+      # sent to the Microsoft Store, which signs it (docs/RELEASING.md).
+      - name: Build the Microsoft Store package
+        shell: pwsh
+        run: scripts/windows-app.ps1 -Store
+      - uses: actions/upload-artifact@v7
+        with:
+          name: microsoft-store-package
+          path: build/windows/Retroglow-${{ env.VERSION }}-x64.msix
+          if-no-files-found: error
 
   linux-packages:
     name: Linux packages (${{ matrix.machine }})

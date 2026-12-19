@@ -5,6 +5,7 @@
 #   linux/resources/retroglow.png   128x128, the Linux window's own icon
 #   packaging/linux/icons/retroglow-<size>.png   16 to 256, what the Linux packages install
 #   windows/App/Assets/Retroglow.ico  the Windows window's and program's icon, 16 to 256
+#   windows/App/Assets/Store/*.png    the Microsoft Store package's logos and tiles
 # Run it after editing icon.svg and commit them all. Uses a headless Chrome or Chromium
 # (set CHROME to choose one) to draw, and Python's Pillow to resize.
 #   scripts/render-icon.sh
@@ -36,7 +37,9 @@ HTML
   "file://$work/icon.html" 2> /dev/null
 
 python3 - "$work/icon.png" "$root" << 'PY'
+import os
 import sys
+
 from PIL import Image
 
 source, root = sys.argv[1:]
@@ -54,4 +57,34 @@ for size in (16, 32, 48, 64, 128, 256):
 ico = "windows/App/Assets/Retroglow.ico"
 icon.save(f"{root}/{ico}", sizes=[(size, size) for size in (16, 20, 24, 32, 40, 48, 64, 256)])
 print(f"Wrote {ico}")
+
+# The Microsoft Store package's pictures, under the names Windows picks them by: scale-200
+# is for a screen at 200%, targetsize-24 is 24 pixels for a taskbar or a list, and
+# "unplated" means Windows draws it as it is, with no tile of its own behind it.
+store = f"{root}/windows/App/Assets/Store"
+os.makedirs(store, exist_ok=True)
+for stale in os.listdir(store):
+    os.remove(f"{store}/{stale}")
+
+def tile(width, height, share):
+    """The icon in the middle of a clear tile, `share` of the tile's height tall."""
+    side = round(height * share)
+    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    canvas.alpha_composite(icon.resize((side, side), Image.LANCZOS), ((width - side) // 2, (height - side) // 2))
+    return canvas
+
+pictures = {}
+for percent in (100, 200):
+    scale = percent // 100
+    pictures[f"StoreLogo.scale-{percent}.png"] = tile(50 * scale, 50 * scale, 1)
+    pictures[f"Square44x44Logo.scale-{percent}.png"] = tile(44 * scale, 44 * scale, 1)
+    pictures[f"Square150x150Logo.scale-{percent}.png"] = tile(150 * scale, 150 * scale, 0.6)
+    pictures[f"Wide310x150Logo.scale-{percent}.png"] = tile(310 * scale, 150 * scale, 0.6)
+for size in (16, 24, 32, 48, 256):
+    pictures[f"Square44x44Logo.targetsize-{size}.png"] = tile(size, size, 1)
+    pictures[f"Square44x44Logo.targetsize-{size}_altform-unplated.png"] = tile(size, size, 1)
+    pictures[f"Square44x44Logo.targetsize-{size}_altform-lightunplated.png"] = tile(size, size, 1)
+for name, picture in pictures.items():
+    picture.save(f"{store}/{name}", optimize=True)
+print(f"Wrote {len(pictures)} pictures in windows/App/Assets/Store")
 PY
