@@ -176,7 +176,16 @@ impl Worker {
     fn settle(&mut self, outcome: Result<(), MouseError>) {
         match outcome {
             Ok(()) => self.status.problem = None,
-            Err(MouseError::Transport(_)) => self.release(),
+            Err(error @ MouseError::Transport(_)) => {
+                self.release();
+                // Unplugged, nearly always, which another look shows and needs no explaining.
+                // A mouse still there to be opened is one that can't be talked to, which does.
+                self.connect();
+                if self.mouse.is_some() {
+                    self.release();
+                    self.status.problem = Some(error.to_string());
+                }
+            }
             Err(error) => self.status.problem = Some(error.to_string()),
         }
     }

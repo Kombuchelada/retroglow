@@ -76,6 +76,7 @@ fn the_color_is_painted_on_a_mouse_plugged_in_later() {
     mouse.device().plugged_in = false;
     worker.tick();
     assert!(!worker.status().connected, "unplugging is noticed");
+    assert_eq!(worker.status().problem, None, "and is not a problem to report either");
 }
 
 #[test]
@@ -210,6 +211,24 @@ fn a_mouse_this_user_may_not_open_is_reported_with_what_to_do() {
     worker.tick();
     assert!(worker.status().connected);
     assert_eq!(worker.status().problem, None);
+}
+
+#[test]
+fn a_mouse_that_opens_and_takes_no_reports_is_reported_for_as_long_as_that_lasts() {
+    let mouse = FakeMouse::new();
+    mouse.device().reachable = false;
+    let mut worker = worker(&mouse, green());
+    for look in 1..=2 {
+        worker.tick();
+        assert!(!worker.status().connected, "look {look}");
+        assert_eq!(worker.status().problem.as_deref(), Some("Could not talk to the mouse: the transfer was refused"), "look {look}");
+    }
+
+    mouse.device().reachable = true;
+    worker.tick();
+    assert!(worker.status().connected);
+    assert_eq!(worker.status().problem, None);
+    assert_eq!(mouse.device().lights[0], GREEN);
 }
 
 #[test]

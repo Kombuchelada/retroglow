@@ -32,6 +32,9 @@ pub struct Device {
     pub plugged_in: bool,
     /// Whether the system lets this user open it.
     pub permitted: bool,
+    /// Whether reports get through to it. One that opens and takes none is what a system
+    /// that refuses the transfer looks like.
+    pub reachable: bool,
     pub state: State,
     /// What the mouse is doing now, and what it goes back to when a session ends or it
     /// loses power.
@@ -57,6 +60,7 @@ impl Device {
         Device {
             plugged_in: true,
             permitted: true,
+            reachable: true,
             state: State::Idle,
             mode: 0x01,
             saved_mode: 0x01,
@@ -193,6 +197,9 @@ impl Transport for FakeMouse {
         let mut device = self.device();
         if !device.plugged_in {
             return Err(TransportError::Io("the mouse was unplugged".to_owned()));
+        }
+        if !device.reachable {
+            return Err(TransportError::Io("the transfer was refused".to_owned()));
         }
         device.log.push([report[0], report[1]]);
         Ok(device.answer(report))
