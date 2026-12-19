@@ -113,6 +113,30 @@ jobs:
           path: build/macos/Retroglow.app
           if-no-files-found: error
 
+  windows-app:
+    name: Windows app (C# test, and the WinUI build)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: .NET version
+        run: dotnet --version
+      - name: Test
+        working-directory: windows
+        run: dotnet test --project Tests
+      - name: Build Retroglow for Windows, unsigned
+        shell: pwsh
+        run: scripts/windows-app.ps1
+      - name: Keep the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: Retroglow-windows-x64-unsigned
+          path: build/windows/Retroglow-*-x64/
+          if-no-files-found: error
+
   actionlint:
     name: Workflow lint (actionlint)
     runs-on: ubuntu-24.04
