@@ -1,0 +1,6 @@
+# Lets the person logged in at this computer use the Ducky Secret M Retro's command
+# interface, which is how Retroglow sets its lighting and DPI. Without this, only root can.
+#
+# The mouse has three HID interfaces. Only the second (01) takes commands; the others are the
+# pointer and its keys, which stay as they were.
+ACTION!="remove", SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", IMPORT{builtin}="usb_id", ENV{ID_VENDOR_ID}=="3233", ENV{ID_MODEL_ID}=="000b", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"

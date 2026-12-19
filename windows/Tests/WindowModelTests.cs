@@ -28,7 +28,17 @@ public sealed class WindowModelTests : IDisposable
     private readonly ConcurrentQueue<Action> posted = new();
     private readonly FakeLoginItem loginItem = new();
 
-    public void Dispose() => Directory.Delete(folder, recursive: true);
+    private readonly List<WindowModel> models = [];
+
+    public void Dispose()
+    {
+        // Each stand-in ends when its window closes, as the engine does, and lets go of its files.
+        foreach (var model in models)
+        {
+            model.Stop();
+        }
+        Directory.Delete(folder, recursive: true);
+    }
 
     /// <summary>A model on a stand-in engine that says <paramref name="lines"/> and then listens, or ends with last words.</summary>
     private WindowModel Model(string[] lines, string? lastWords = null)
@@ -38,6 +48,7 @@ public sealed class WindowModelTests : IDisposable
         var standIn = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "Retroglow.StandIn.exe" : "Retroglow.StandIn");
         string[] arguments = lastWords is null ? [said, Path.Combine(folder, "heard")] : [said, Path.Combine(folder, "heard"), lastWords];
         var model = new WindowModel(new Engine(standIn, posted.Enqueue, arguments), loginItem, posted.Enqueue);
+        models.Add(model);
         model.Start();
         return model;
     }

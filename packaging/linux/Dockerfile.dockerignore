@@ -1,0 +1,10 @@
+# The build context is the repository root. Only what the Dockerfile copies is sent: without
+# this, engine/target alone is gigabytes.
+*
+!LICENSE
+!docs/engine-lines.txt
+!engine/Cargo.toml
+!engine/Cargo.lock
+!engine/src
+!linux
+!packaging/linux

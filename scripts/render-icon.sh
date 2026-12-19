@@ -3,6 +3,7 @@
 #   assets/icon.png                 1024x1024, the source of the Mac and Windows icons
 #   docs/images/icon.png            256x256, for the README and the site
 #   linux/resources/retroglow.png   128x128, the Linux window's own icon
+#   packaging/linux/icons/retroglow-<size>.png   16 to 256, what the Linux packages install
 #   windows/App/Assets/Retroglow.ico  the Windows window's and program's icon, 16 to 256
 # Run it after editing icon.svg and commit them all. Uses a headless Chrome or Chromium
 # (set CHROME to choose one) to draw, and Python's Pillow to resize.
@@ -44,6 +45,10 @@ icon = Image.open(source).convert("RGBA")
 if icon.size != (1024, 1024) or icon.getpixel((4, 4))[3] != 0:
     sys.exit(f"{source}: expected 1024x1024 with transparent corners")
 for size, path in ((1024, "assets/icon.png"), (256, "docs/images/icon.png"), (128, "linux/resources/retroglow.png")):
+    icon.resize((size, size), Image.LANCZOS).save(f"{root}/{path}", optimize=True)
+    print(f"Wrote {path}")
+for size in (16, 32, 48, 64, 128, 256):
+    path = f"packaging/linux/icons/retroglow-{size}.png"
     icon.resize((size, size), Image.LANCZOS).save(f"{root}/{path}", optimize=True)
     print(f"Wrote {path}")
 ico = "windows/App/Assets/Retroglow.ico"

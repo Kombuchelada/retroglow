@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Retroglow
+GenericName=Mouse Lighting and DPI
+Comment=Lighting and DPI control for the Ducky Secret M Retro mouse
+Exec=retroglow
+Icon=retroglow
+Terminal=false
+Categories=Qt;Settings;HardwareSettings;
+Keywords=mouse;rgb;led;lighting;dpi;ducky;
+StartupWMClass=retroglow

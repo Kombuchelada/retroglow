@@ -78,13 +78,30 @@ jobs:
           path: engine/target/release/retroglow-engine.exe
           if-no-files-found: error
 
-  linux-window:
-    name: Linux window (Qt build and test)
-    runs-on: ubuntu-24.04
+  linux-packages:
+    name: Linux window and packages (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x86-64
+            runner: ubuntu-24.04
+          - name: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
-      - name: Build and test in the container the packages are built in
-        run: scripts/linux-window.sh
+      # Builds the engine and the Qt window, runs the window's tests, and packs all three kinds.
+      - name: Build the packages
+        run: scripts/linux-packages.sh
+      - name: Install each in a clean container of its distribution
+        run: scripts/linux-packages-check.sh
+      - name: Keep the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages-${{ matrix.name }}
+          path: build/linux-packages/
+          if-no-files-found: error
 
   macos-app:
     name: Mac app (Swift lint, test, and the bundle)
