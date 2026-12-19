@@ -7,7 +7,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use std::{env, io, thread};
 
 use crate::locks;
@@ -16,6 +16,11 @@ use crate::worker::Worker;
 
 /// How often the helper looks at the mouse and at the settings.
 const LOOK_EVERY: Duration = Duration::from_secs(1);
+
+/// How long a helper just started waits for the settings to ask for it before it believes
+/// they don't. Where the window registers the helper with the system, the system starts it
+/// the moment the user turns it on, which can be before the engine has saved that.
+const START_GRACE: Duration = Duration::from_secs(5);
 
 /// The program the login entry starts. An AppImage runs from a folder that is gone when it
 /// ends, so there it is the AppImage file itself.
@@ -38,6 +43,7 @@ pub fn run() -> Result<(), String> {
     let window = locks::open(&folder, locks::WINDOW).map_err(locking)?;
     let path = folder.join(settings::FILE);
 
+    let started = Instant::now();
     let mut worker = Worker::new(Settings::default());
     let mut seen = None;
     let mut said = None;
@@ -47,10 +53,14 @@ pub fn run() -> Result<(), String> {
             seen = Some(saved);
             // A file that can't be read changes nothing: the last settings that could stand.
             if let Ok(settings) = settings::load(&path) {
-                if !settings.helper {
+                if settings.helper {
+                    worker.set_settings(settings);
+                } else if started.elapsed() >= START_GRACE {
                     return Ok(());
+                } else {
+                    // Read again next time, in case it is about to be asked for.
+                    seen = None;
                 }
-                worker.set_settings(settings);
             }
         }
         look(&mut worker, &window).map_err(locking)?;

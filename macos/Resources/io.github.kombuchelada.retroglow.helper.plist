@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- The login helper as a launch agent. The app registers it with the system's login-items
+     service when "Keep this color after replugging or restarting" is on, and unregisters it
+     when that is off. The program is the engine under its helper name, which is how it knows
+     to run in the background (docs/ENGINE.md). -->
+<dict>
+	<key>Label</key>
+	<string>io.github.kombuchelada.retroglow.helper</string>
+	<key>BundleProgram</key>
+	<string>Contents/Library/LoginItems/RetroglowHelper.app/Contents/MacOS/retroglow-helper</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>io.github.kombuchelada.retroglow</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>

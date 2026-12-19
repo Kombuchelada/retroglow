@@ -6,7 +6,7 @@
 #
 # RETROGLOW_APP_GROUP names the app group whose folder the engine keeps its files in, which
 # the sandboxed app and its login helper share. It has to be the group in the app's
-# entitlements (macos/Retroglow.entitlements).
+# entitlements (macos/Resources/Retroglow.entitlements).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,6 +14,9 @@ out="${1:-$root/build/macos/retroglow-engine}"
 export RETROGLOW_APP_GROUP="${RETROGLOW_APP_GROUP:-2TFBMSU6TP.io.github.kombuchelada.retroglow}"
 # The oldest macOS the app runs on.
 export MACOSX_DEPLOYMENT_TARGET=13.0
+
+# Homebrew's rustup is not put on PATH by itself.
+command -v rustup > /dev/null || PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 cd "$root/engine"
 built=()
