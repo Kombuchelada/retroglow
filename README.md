@@ -64,7 +64,8 @@ Version 0.1.0 is the first, and not everything has been checked on hardware yet:
 | | |
 | --- | --- |
 | Linux | Used with the mouse: lighting modes, custom color, the DPI step |
-| macOS, Windows | The app builds, opens and runs its engine. **Not yet run with a mouse plugged in** |
+| macOS | Used with the mouse: it is found and read, and the lighting modes work. **Custom color and the login helper not yet** |
+| Windows | Run with the mouse in a Windows 11 virtual machine: lighting modes, custom color and its brightness, the DPI step. **Not yet on a PC, and the login helper not with a mouse** |
 | DPI of each step | The mouse stores a number per step. Retroglow shows it as DPI on the reading that fits the lower steps (400, 800, 1200, 1600). **The higher steps have not been measured**, and neither has what the mouse does with a value it wasn't shipped with |
 
 ## Install

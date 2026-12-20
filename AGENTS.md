@@ -45,6 +45,8 @@ scripts/build-site.sh && vnu --errors-only build/site/index.html build/site/priv
 The WinUI window can't be built off Windows: push and let CI build it, then
 `scripts/windows-vm-try.sh <CI run id>` runs that build in a Windows guest, and
 `scripts/windows-vm-try-store.sh <CI run id>` the Store package.
+`scripts/windows-vm-try-mouse.sh` hands that guest the real mouse and works the window with a
+webcam watching. It is the maintainer's to ask for: it takes the mouse from the machine.
 
 ## One set of lines, four readers
 
