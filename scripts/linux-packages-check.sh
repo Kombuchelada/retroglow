@@ -3,7 +3,9 @@
 # distribution that uses it, the way that distribution's users would, and checks what ends
 # up on the system: the version, the files, that the package manager brought every library
 # the two programs need, that the window opens there and runs the engine, and that removing
-# the package takes it away again.
+# the package takes it away again. It also has that distribution's udev read the package's rule
+# against a recording of the mouse (packaging/linux/fixtures), to see that the rule gives the
+# person logged in the command interface and nothing else.
 #
 #   ./scripts/linux-packages-check.sh [packages-dir]   (default: build/linux-packages)
 #
@@ -93,6 +95,41 @@ for file in "${files[@]}"; do
 done
 ok "its ${#files[@]} files are in place"
 
+# The udev rule, as this distribution's udev reads it. umockdev puts a recording of the mouse
+# where udev looks for devices, so no mouse is needed and none here is touched. udev's syntax
+# check is not enough: 0.1.0's rule was valid and matched nothing on udev 257 and older.
+mock=yes
+case "$kind" in
+  deb) apt-get install -y -qq --no-install-recommends udev umockdev > /dev/null ;;
+  rpm)
+    if grep -q 'platform:el' /etc/os-release; then
+      mock=no # RHEL 9's kin have no umockdev. Debian 12 has the same udev, 252.
+    else
+      dnf install -y -q systemd-udev umockdev > /dev/null 2>&1
+    fi
+    ;;
+  zypper) zypper --non-interactive --quiet install --no-recommends udev umockdev libumockdev-preload0 > /dev/null ;;
+  arch) pacman -S --noconfirm umockdev > /dev/null ;;
+esac
+if [ "$mock" = yes ]; then
+  mouse() { umockdev-run -d /mouse.umockdev -- "$@"; }
+  # <node>: the interface number it belongs to, then the tags udev's rules give it.
+  node() {
+    echo "$(mouse cat "/sys/class/hidraw/$1/device/../bInterfaceNumber")" \
+      "$(mouse udevadm test "/sys/class/hidraw/$1" 2>&1 | sed -n 's/^ *CURRENT_TAGS=//p')"
+  }
+  [ "$(mouse ls /sys/class/hidraw | xargs)" = "hidraw1 hidraw2 hidraw3" ] \
+    || fail "udev isn't looking at the recorded mouse: it sees $(mouse ls /sys/class/hidraw | xargs)"
+  [[ "$(node hidraw2)" == "01 "*:uaccess:* ]] \
+    || fail "the udev rule doesn't give the person logged in the command interface (udev $(udevadm --version): $(node hidraw2))"
+  for other in hidraw1 hidraw3; do
+    [[ "$(node "$other")" != *:uaccess:* ]] || fail "the udev rule also opens the mouse's interface $(node "$other")"
+  done
+  ok "udev $(udevadm --version) gives the person logged in the command interface, and only that"
+else
+  echo "skip  the udev rule: no umockdev for this distribution"
+fi
+
 # Fedora's /usr/sbin is a link to /usr/bin and comes first on root's PATH.
 [ "$(readlink -f "$(command -v retroglow)")" = /usr/bin/retroglow ] || fail "retroglow isn't on the PATH, where the desktop entry expects it"
 [ "$(retroglow-engine --version)" = "retroglow-engine $version" ] || fail "the engine didn't say its version"
@@ -126,7 +163,8 @@ INSIDE
 # <kind> <image>
 check() {
   echo "== $1 on $2"
-  docker run --rm -v "$packages:/packages:ro" -v "$work/inside.sh:/inside.sh:ro" "$2" \
+  docker run --rm -v "$packages:/packages:ro" -v "$work/inside.sh:/inside.sh:ro" \
+    -v "$root/packaging/linux/fixtures/ducky-secret-m-retro.umockdev:/mouse.umockdev:ro" "$2" \
     bash /inside.sh "$1" "$version"
 }
 

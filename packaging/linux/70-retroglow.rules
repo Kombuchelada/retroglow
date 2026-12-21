@@ -3,4 +3,9 @@
 #
 # The mouse has three HID interfaces. Only the second (01) takes commands; the others are the
 # pointer and its keys, which stay as they were.
-ACTION!="remove", SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", IMPORT{builtin}="usb_id", ENV{ID_VENDOR_ID}=="3233", ENV{ID_MODEL_ID}=="000b", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"
+#
+# Both ATTRS are the USB interface's own, read from the kernel, so one line can match them.
+# A line that imports usb_id and matches what it sets (ID_VENDOR_ID and the rest) does not
+# work: udev up to 257 checks a line's ENV matches before it runs the line's IMPORT.
+# scripts/linux-packages-check.sh reads this file with each distribution's udev.
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{modalias}=="usb:v3233p000B*", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"
