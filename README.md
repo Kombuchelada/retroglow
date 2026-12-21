@@ -182,6 +182,14 @@ written down, with every packet and reply, in
 [ducky-secret-m-retro-protocol](https://github.com/Kombuchelada/ducky-secret-m-retro-protocol),
 for anyone who wants to add the mouse to OpenRGB or anything else.
 
+## Support
+
+- **Questions and ideas:** ask in [Discussions](https://github.com/Kombuchelada/kombuchelada.github.io/discussions), one forum for all my projects.
+- **Bugs:** [open an issue](https://github.com/Kombuchelada/retroglow/issues/new/choose).
+- **No GitHub account:** [other ways to reach me](https://kombuchelada.github.io/#help).
+
+If Retroglow is useful to you, you can [support my work on Ko-fi](https://ko-fi.com/captain_dan).
+
 ## Disclaimer
 
 Retroglow is an independent project. It is not affiliated with, endorsed by or supported by
