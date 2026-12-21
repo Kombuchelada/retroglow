@@ -1,6 +1,6 @@
 [package]
 name = "retroglow-engine"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.95"
 description = "The part of Retroglow that talks to the Ducky Secret M Retro mouse"

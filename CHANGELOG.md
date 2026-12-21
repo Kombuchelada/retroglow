@@ -9,6 +9,8 @@ version before tagging it (see [docs/RELEASING.md](docs/RELEASING.md)).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
 ### Fixed
 
 - Linux: the package's udev rule gave nobody the mouse on Ubuntu, Linux Mint, Debian and RHEL's kin (udev 257 and older), so Retroglow there said it had no permission to use the mouse. It worked on Fedora, openSUSE Tumbleweed and Arch. After updating, the mouse works without replugging it.

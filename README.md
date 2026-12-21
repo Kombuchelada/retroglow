@@ -59,7 +59,7 @@ Retroglow only talks to a mouse with that USB ID.
 
 ## Status
 
-Version 0.1.0 is the first, and not everything has been checked on hardware yet:
+Retroglow is new, and not everything has been checked on hardware yet:
 
 | | |
 | --- | --- |
