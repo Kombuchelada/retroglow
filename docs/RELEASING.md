@@ -19,6 +19,9 @@ the Homebrew cask pull request and has the Linux package repositories rebuilt.
 6. When the workflow finishes, merge the pull request it opened on
    [Kombuchelada/homebrew-tap](https://github.com/Kombuchelada/homebrew-tap), and check that
    [Kombuchelada/packages](https://github.com/Kombuchelada/packages/actions) published.
+7. Send the winget manifest: `scripts/winget-submit.sh <version>` opens the pull request on
+   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) (see [winget](#winget)).
+   Its own pipeline checks the manifest and installs it, and a moderator merges it.
 
 ## Secrets
 
@@ -53,6 +56,26 @@ The Homebrew cask is kept in this repository, at
 the version and the checksum of the zip and puts the result on the tap, so a change to the
 cask is made here.
 
+## winget
+
+Retroglow is sent to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) as
+`Kombuchelada.Retroglow`, by hand after each release; 0.1.1 was the first
+([#513493](https://github.com/microsoft/winget-pkgs/pull/513493)). The manifest is made from
+[packaging/winget](../packaging/winget) by `scripts/winget-manifest.sh`, which a release run
+also uses to keep it as the artifact `winget-manifest`. `scripts/winget-submit.sh <version>`
+downloads the published zip, writes the manifest, and opens the pull request from your fork
+of winget-pkgs; `--dry-run` shows the commit instead. A first pull request from an account
+asks its author to sign Microsoft's contributor agreement, by a comment the bot names.
+
+The manifest installs the release's zip as a portable program, which has costs: no Start
+menu entry (it is started as `retroglow` from a terminal), nothing signed, and the login
+helper's registry entry is left behind by `winget uninstall`. Once Retroglow is in the
+Microsoft Store, `winget install Retroglow --source msstore` will work with no manifest.
+
+To try a manifest before sending it, on Windows: `winget validate --manifest <folder>`, then
+`winget settings --enable LocalManifestFiles` (as administrator) and
+`winget install --manifest <folder>`.
+
 ## Not yet part of a release
 
 - **Microsoft Store.** The package is built and waits for an identity. `scripts/windows-app.ps1
@@ -78,16 +101,5 @@ cask is made here.
 
   Not yet done: a run of the Windows App Certification Kit, which the Store runs on its side
   too, and a package for ARM (`-Arch arm64` builds one; nothing has run it).
-- **winget.** A release run writes the manifest for
-  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) from
-  [packaging/winget](../packaging/winget) and keeps it as the artifact `winget-manifest`;
-  `scripts/winget-manifest.sh` is what fills it in. Nothing sends it. It describes the
-  release's zip as a portable program, which has costs to weigh first: no Start menu entry
-  (it is started as `retroglow` from a terminal), nothing signed, and the login helper's
-  registry entry is left behind by `winget uninstall`. Once Retroglow is in the Microsoft
-  Store, `winget install Retroglow --source msstore` works with no manifest at all, and is
-  the better way in. To send the manifest anyway: after the release is public, copy the
-  artifact's `manifests` folder into a fork of winget-pkgs and open a pull request there,
-  which asks its author to sign Microsoft's contributor agreement.
 - **Mac App Store.** The Mac app is sandboxed with the Store in mind. A Store build needs an
   App Store Connect record, a provisioning profile and the Store's own signing certificate.
