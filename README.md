@@ -124,7 +124,14 @@ and notarized, and runs in the App Sandbox with access to USB and nothing else.
 
 ### Windows
 
-Download `Retroglow-<version>-x64.zip` from the
+```powershell
+winget install Kombuchelada.Retroglow
+```
+
+winget puts Retroglow on your PATH with no Start menu entry: start it by typing `retroglow`
+in a terminal. `winget upgrade` brings it up to date.
+
+Or download `Retroglow-<version>-x64.zip` from the
 [latest release](https://github.com/Kombuchelada/retroglow/releases/latest), unzip it
 anywhere and run `Retroglow.exe` in it. Nothing else needs installing. Windows 10 version
 2004 or later, on a 64-bit Intel or AMD PC.

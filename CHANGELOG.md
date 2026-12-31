@@ -9,6 +9,10 @@ version before tagging it (see [docs/RELEASING.md](docs/RELEASING.md)).
 
 ## [Unreleased]
 
+### Added
+
+- Windows: Retroglow can be installed with winget: `winget install Kombuchelada.Retroglow`.
+
 ## [0.1.1] - 2026-12-20
 
 ### Fixed
